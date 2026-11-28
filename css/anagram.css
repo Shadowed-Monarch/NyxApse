@@ -1,54 +1,51 @@
-/* anagram.css */
-header {
-    width: 100%; max-width: 520px; padding: 16px 20px;
-    display: flex; justify-content: space-between; align-items: center;
-    box-sizing: border-box; font-weight: bold;
+/* anagram.css - styles for the Anagram game */
+@property --accent { syntax: '<color>'; initial-value: #f00; inherits: true; }
+:root[data-theme="dark"] { --bg: #050505; --text: #fff; --border: #333; --overlay: rgba(0,0,0,0.9); }
+:root[data-theme="light"] { --bg: #f5f5f5; --text: #000; --border: #ddd; --overlay: rgba(255,255,255,0.9); }
+body { font-family: sans-serif; background: var(--bg); color: var(--text); margin: 0; display: flex; flex-direction: column; align-items: center; height: 100vh; overflow: hidden; }
+header { width: 100%; padding: 10px 20px; display: flex; justify-content: space-between; border-bottom: 2px solid var(--accent); box-sizing: border-box; }
+.brain-wrap { display: flex; align-items: center; gap: 8px; color: #ff77ff; font-weight: bold; }
+#stats { display: flex; gap: 16px; margin-top: 10px; font-size: 1.05rem; flex-wrap: wrap; justify-content: center; }
+#game-container {
+  position: relative; width: min(92vw, 420px); min-height: 320px;
+  margin-top: 16px; border: 1px solid var(--border); border-radius: 18px; overflow: hidden;
+  background: #0a0a0a; padding: 20px 16px; box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
 }
-.hud { text-align: center; color: var(--subtext); margin: 8px 0 12px; }
 .scramble {
-    font-size: 1.8rem; font-weight: 800; letter-spacing: 6px;
-    text-align: center; margin: 12px 0; color: var(--accent);
-    min-height: 1.4em;
+  font-size: clamp(1.5rem, 6vw, 2rem); font-weight: 800; letter-spacing: 6px;
+  color: var(--accent); min-height: 1.4em; text-align: center;
 }
 .answer {
-    font-size: 1.6rem; font-weight: 700; letter-spacing: 4px;
-    text-align: center; margin: 8px 0 16px; min-height: 1.4em;
-    padding: 8px 16px; border-radius: 12px; border: 2px dashed var(--border);
-    transition: background 0.15s;
+  font-size: clamp(1.3rem, 5vw, 1.7rem); font-weight: 700; letter-spacing: 4px;
+  min-height: 1.4em; padding: 10px 18px; border-radius: 14px;
+  border: 2px dashed var(--border); text-align: center; width: 90%; max-width: 320px;
+  transition: background .15s, border-color .15s;
 }
-.answer.wrong { background: rgba(220,50,50,.25); border-color: #e74c3c; }
+.answer.wrong { background: rgba(220,50,50,.2); border-color: #e74c3c; }
 .letters {
-    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
-    max-width: 360px; margin: 0 auto 16px;
+  display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+  max-width: 340px; margin: 4px 0;
 }
 .letter-btn {
-    width: 48px; height: 48px; border-radius: 12px;
-    border: 2px solid var(--border); background: var(--card);
-    color: var(--text); font-size: 1.25rem; font-weight: 700;
-    cursor: pointer; transition: 0.12s;
+  width: 48px; height: 48px; border-radius: 12px;
+  border: 2px solid var(--border); background: #1a1a1a;
+  color: var(--text); font-size: 1.25rem; font-weight: 700;
+  cursor: pointer; transition: .12s; touch-action: manipulation;
 }
 .letter-btn:hover, .letter-btn:active {
-    border-color: var(--accent); transform: translateY(-2px);
-    box-shadow: 0 4px 12px var(--shadow-color);
+  border-color: var(--accent); transform: translateY(-2px);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--accent) 40%, transparent);
 }
-.actions { display: flex; gap: 12px; margin-bottom: 20px; }
+.actions { display: flex; gap: 12px; margin-top: 4px; }
 .sec-btn {
-    padding: 8px 16px; border-radius: 16px; border: 1px solid var(--border);
-    background: transparent; color: var(--subtext); cursor: pointer;
+  padding: 8px 16px; border-radius: 16px; border: 1px solid var(--border);
+  background: transparent; color: var(--subtext, #888); cursor: pointer; font-size: .9rem;
 }
 .sec-btn:hover { border-color: var(--accent); color: var(--text); }
 #btn-container {
-    display: none; flex-direction: column; align-items: center; gap: 12px;
+  position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center;
+  background: var(--overlay); z-index: 100; text-align: center; gap: 12px;
 }
-#btn-container h1 { margin: 0; font-size: 1.5rem; }
-.game-btn {
-    padding: 14px 28px; border-radius: 24px; border: 2px solid var(--accent);
-    background: transparent; color: var(--text); font-weight: bold;
-    font-size: 1rem; cursor: pointer;
-}
-.game-btn:hover { background: var(--accent); color: #000; }
-body {
-    display: flex; flex-direction: column; align-items: center;
-    min-height: 100vh; margin: 0; background: var(--bg); color: var(--text);
-    font-family: 'Segoe UI', system-ui, sans-serif;
-}
+#btn-container h1 { margin: 0; }
+.game-btn { padding: 15px 40px; font-size: 1.5rem; background: var(--bg); color: var(--text); border: 2px solid var(--accent); border-radius: 30px; cursor: pointer; margin-top: 18px; }
