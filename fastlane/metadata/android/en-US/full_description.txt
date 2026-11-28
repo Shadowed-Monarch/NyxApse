@@ -11,6 +11,9 @@ GAMES
 - Odd One Out: spot the shape that is different
 - N-Back: tap when a square is where it was N turns ago
 - Sequence: watch the squares light up, then repeat the order
+- Reaction: wait for green, then tap as fast as you can
+- Simon: repeat the growing color sequence
+- Anagram: unscramble letters into real words
 
 FEATURES
 - Endless levels that get harder as you improve, with 16 Brain Power ranks from Student to Nyxborn

@@ -1,4 +1,4 @@
-First release.
-- 10 games (new: Grammar), daily challenge, streak calendar, 30 badges, 16 ranks
-- 32 skins, 50 drawn icons, colorblind-friendly mode, optional animations
-- Optional leaderboard (divisions, seasons) and Cloud save with a restore code (16+)
+v1.0.0
+- 13 brain games including new Reaction, Simon and Anagram
+- Daily challenge, streak calendar, ranks, skins and achievements
+- Colorblind-friendly mode, themes, optional leaderboard and cloud save

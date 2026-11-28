@@ -6,13 +6,13 @@ const BT_RANKS = [
 {name:'Titan',min:100000,icon:'🗿'},{name:'Celestial',min:200000,icon:'☄️'},{name:'Eternal',min:400000,icon:'♾️'},
 {name:'Mythic',min:800000,icon:'🐉'},{name:'Transcendent',min:1500000,icon:'🌠'},{name:'Cosmic',min:3000000,icon:'🪐'},
 {name:'Infinite',min:6000000,icon:'💫'},{name:'Nyxborn',min:12000000,icon:'🌑'}];
-const BT_GAMES = {grammar:'Grammar',math:'Math',dots:'Dots',memory:'Memory',focus:'Focus',aim:'Aim',reflex:'Reflex',odd:'Odd One Out',nback:'N-Back',seq:'Sequence'};
+const BT_GAMES = {grammar:'Grammar',math:'Math',dots:'Dots',memory:'Memory',focus:'Focus',aim:'Aim',reflex:'Reflex',odd:'Odd One Out',nback:'N-Back',seq:'Sequence',react:'Reaction',simon:'Simon',anagram:'Anagram'};
 const BT = {}; window.BT = BT;   // const globals are not on window by themselves
 (function () {
  const LS = localStorage, rawSet = Storage.prototype.setItem, si = window.setInterval;
  const num = k => parseInt(LS.getItem(k)) || 0;
- const PAGES = {'grammar.html':'grammar','math.html':'math','dots.html':'dots','memory.html':'memory','stroop.html':'focus','aim.html':'aim','avoid.html':'reflex','oddout.html':'odd','nback.html':'nback','sequence.html':'seq'};
- const FILES = {grammar:'grammar.html',math:'math.html',dots:'dots.html',memory:'memory.html',focus:'stroop.html',aim:'aim.html',reflex:'avoid.html',odd:'oddout.html',nback:'nback.html',seq:'sequence.html'};
+ const PAGES = {'grammar.html':'grammar','math.html':'math','dots.html':'dots','memory.html':'memory','stroop.html':'focus','aim.html':'aim','avoid.html':'reflex','oddout.html':'odd','nback.html':'nback','sequence.html':'seq','react.html':'react','simon.html':'simon','anagram.html':'anagram'};
+ const FILES = {grammar:'grammar.html',math:'math.html',dots:'dots.html',memory:'memory.html',focus:'stroop.html',aim:'aim.html',reflex:'avoid.html',odd:'oddout.html',nback:'nback.html',seq:'sequence.html',react:'react.html',simon:'simon.html',anagram:'anagram.html'};
  const KEY = PAGES[location.pathname.split('/').pop()];
  BT.daily = () => {   // 2 or 3 different games, the same for everyone on a given day
   let h = 0; for (const ch of BT.today()) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
@@ -47,7 +47,7 @@ const BT = {}; window.BT = BT;   // const globals are not on window by themselve
   if (document.body) { toast(tamperMsg); tamperMsg = ''; }
  }
  // ---------- Earnings ledger: every reward is a chained log entry, and your totals must match the log ----------
- const LEDGER_MAX = 200, GKEYS = ['grammar', 'math', 'dots', 'memory', 'focus', 'aim', 'reflex', 'odd', 'nback', 'seq'];
+ const LEDGER_MAX = 200, GKEYS = ['grammar', 'math', 'dots', 'memory', 'focus', 'aim', 'reflex', 'odd', 'nback', 'seq', 'react', 'simon', 'anagram'];
  BT.SKINS = Object.fromEntries(BT_SKIN_LIST.map(s => [s.id, s.cost]));   // prices (earned skins can never be bought)
  BT.BONUS = {grammar: 10, math: 10, dots: 14, focus: 10, aim: 20, odd: 10, reflex: 0};   // most extra seconds a round can legitimately earn
  BT.MIN_S = {grammar: 8, math: 5, dots: 1.5, memory: 2.5, focus: 4, aim: 3, odd: 3, nback: 25, seq: 3};   // fastest believable clear, in seconds
@@ -276,7 +276,10 @@ const BT = {}; window.BT = BT;   // const globals are not on window by themselve
   aim:'Two bubbles fall at once. Tap them before they reach the bottom. Pop 15 to clear the level (the goal rises to 20 by level 100).',
   reflex:'Move your mouse or finger to dodge the falling bubbles. Survive until the timer reaches 0.',
   nback:'A square lights up on the grid, one at a time. <b>N</b> is the number shown at the top of the screen. It tells you how many turns back to look.<br><br>Tap <b>SAME</b> (or press <b>Enter</b>) when the lit square is in the <b>same place it was N turns ago</b>. If it is different, do nothing.<br><br><b>Example, N = 2:</b> top-left, then center, then top-left again. The 3rd square matches the one 2 turns back, so tap SAME. With N = 1 you only compare with the square just before.<br><br>You cannot match during the first N turns. A wrong tap or a missed match is a mistake. 3 mistakes fail the level.',
-  seq:'Watch the squares light up one after another. Then <b>tap the same squares in the same order</b>. The sequence gets longer as you level up. One wrong tap fails the level.'
+  seq:'Watch the squares light up one after another. Then <b>tap the same squares in the same order</b>. The sequence gets longer as you level up. One wrong tap fails the level.',
+  react:'Wait for the screen to turn green, then tap as fast as you can. Complete several successful trials to clear the level. Too early (red) is a fail for that trial. Average reaction time improves your score feel; higher levels require faster reactions.',
+  simon:'Watch the colored pads light up in sequence, then repeat the pattern by tapping them in the same order. The sequence grows longer each round. One mistake fails the level.',
+  anagram:'Unscramble the letters to form a valid English word. Tap letters to build your answer, or use the keyboard. Solve the required number of words before time runs out. Harder levels use longer words.'
  };
  const G9 = (lit, extra) => '<div class="dm-g">' + Array.from({length: 9}, (_, i) => '<i' + (lit[i] !== undefined ? ' class="a" style="animation-delay:' + lit[i] + 's"' : '') + '></i>').join('') + '</div>' + (extra || '');
  const DEMO = {

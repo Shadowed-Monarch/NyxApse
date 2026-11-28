@@ -1,0 +1,47 @@
+/* simon.css */
+header {
+    width: 100%; max-width: 480px; padding: 16px 20px;
+    display: flex; justify-content: space-between; align-items: center;
+    box-sizing: border-box; font-weight: bold;
+}
+.hud, #status {
+    text-align: center; color: var(--subtext); margin: 6px 0;
+}
+#status { font-size: 1.1rem; font-weight: 600; color: var(--text); min-height: 1.4em; }
+#pads {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+    width: min(88vw, 320px); margin: 16px auto 24px;
+}
+.pad {
+    aspect-ratio: 1; border-radius: 20px; border: none;
+    background: color-mix(in srgb, var(--c) 55%, #111);
+    cursor: pointer; transition: filter 0.08s, transform 0.08s, box-shadow 0.1s;
+    box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 30%, #000);
+}
+.pad.lit {
+    filter: brightness(1.6); transform: scale(0.96);
+    box-shadow: 0 0 28px var(--c), 0 2px 0 color-mix(in srgb, var(--c) 40%, #000);
+}
+.pad.bad { animation: shake 0.35s; }
+@keyframes shake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-6px); }
+    75% { transform: translateX(6px); }
+}
+#pads.locked .pad { pointer-events: none; }
+#btn-container {
+    display: none; flex-direction: column; align-items: center; gap: 12px;
+    margin-bottom: 16px;
+}
+#btn-container h1 { margin: 0; font-size: 1.5rem; }
+.game-btn {
+    padding: 14px 28px; border-radius: 24px; border: 2px solid var(--accent);
+    background: transparent; color: var(--text); font-weight: bold;
+    font-size: 1rem; cursor: pointer;
+}
+.game-btn:hover { background: var(--accent); color: #000; }
+body {
+    display: flex; flex-direction: column; align-items: center;
+    min-height: 100vh; margin: 0; background: var(--bg); color: var(--text);
+    font-family: 'Segoe UI', system-ui, sans-serif;
+}
