@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="icon.png">
+    <title>Simon | NyxApse</title>
+    <script src="js/theme.js?v=1.0.0"></script>
+    <script src="js/game.js?v=1.0.0"></script>
+    <script src="js/shell.js?v=1.0.0"></script>
+    <script src="js/config.js?v=1.0.0"></script>
+    <script src="js/avatars.js?v=1.0.0"></script>
+    <script src="js/namefilter.js?v=1.0.0"></script>
+    <script src="js/leaderboard.js?v=1.0.0"></script>
+    <link rel="stylesheet" href="css/simon.css?v=1.0.0">
+    <link rel="stylesheet" href="css/ui.css?v=1.0.0">
+    <link rel="stylesheet" href="css/shell.css?v=1.0.0">
+</head>
+<body>
+    <header>
+        <a href="index.html" style="text-decoration:none; color:var(--text); font-weight:bold;">← HOME</a>
+        <div>LEVEL <span id="lvl-display">1</span></div>
+        <div style="color:#ff77ff; font-weight:bold;">🧠 <span id="total-brains">0</span></div>
+    </header>
+    <div class="hud">Sequence length: <span id="len">3</span> · Progress: <span id="prog">0</span></div>
+    <div id="status">Watch the pattern</div>
+    <div id="pads">
+        <button class="pad" data-i="0" style="--c:#e74c3c" aria-label="Red"></button>
+        <button class="pad" data-i="1" style="--c:#2ecc71" aria-label="Green"></button>
+        <button class="pad" data-i="2" style="--c:#3498db" aria-label="Blue"></button>
+        <button class="pad" data-i="3" style="--c:#f1c40f" aria-label="Yellow"></button>
+    </div>
+    <div id="btn-container"></div>
+    <button id="start-btn" class="game-btn" onclick="game.start()">START SIMON</button>
+    <script src="js/simon.js?v=1.0.0"></script>
+</body>
+</html>

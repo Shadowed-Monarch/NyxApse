@@ -18,6 +18,9 @@
 * **🔷 Odd One Out:** Tap the one shape that differs in color, size or rotation. The grid grows with your level.
 - **🔲 N-Back:** A square lights up on a 3x3 grid. Tap SAME when it is where it was N steps ago. N grows from 1 to 5 as you level up and the pace gets faster. 3 mistakes fail the level. A classic working-memory trainer.
 - **🔁 Sequence:** Watch the squares light up one after another, then tap the same squares in the same order. The sequence grows as you level up; one wrong tap fails the level.
+- **⚡ Reaction:** Wait for green, then tap as fast as you can. Complete several clean trials to clear the level. Higher levels demand faster reactions.
+- **🎵 Simon:** Watch the colored pads light up, then repeat the sequence. Length grows with level; one mistake fails the round.
+- **🔤 Anagram:** Unscramble the letters into a real word. Solve the required number before time runs out. Longer words appear at higher levels.
   ![description](images/games.png)
 
 ## 🏆 Ranking System
