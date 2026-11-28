@@ -258,7 +258,7 @@ end $$;
 create or replace function public.name_ok(p text)
 returns boolean language plpgsql immutable set search_path = public as $$
 declare
-  strong text[] := array['fuck','fvck','phuck','fuking','fucking','motherfuck','shit','shyt','bullshit','bitch','biatch','cunt','whore','slut','bastard','asshole','arsehole','dickhead','cocksucker','pussy','penis','vagina','dildo','blowjob','handjob','cumshot','jizz','wank','wanker','twat','nigger','nigga','faggot','retard','spastic','tranny','chink','rapist','porn','pornhub','hentai','neonazi','hitler','incest','pedo','paedo','molest','childporn','killyourself','admin','moderator','nyxapse','shadowed'];
+  strong text[] := array['fuck','fvck','phuck','fuking','fucking','motherfuck','shit','shyt','bullshit','bitch','biatch','cunt','whore','slut','bastard','asshole','arsehole','dickhead','cocksucker','pussy','penis','vagina','dildo','blowjob','handjob','cumshot','jizz','wank','wanker','twat','nigger','nigga','faggot','retard','spastic','tranny','chink','rapist','porn','pornhub','hentai','neonazi','hitler','incest','pedo','paedo','molest','childporn','killyourself','admin','moderator','nyxapse'];
   exact  text[] := array['ass','arse','sex','cum','tit','tits','anal','anus','fag','fags','coon','paki','nazi','nazis','kkk','kys','xxx','rape','rapes','raped','nsfw','dick','cock','boob','boobs','hoe','thot','milf','orgy','cuck','spic','kike','loli','shota','mod','mods','staff','official','support','owner','dev','system','root','fck','fuk','sht','btch','cnt','dck'];
   allow  text[] := array['scunthorpe','shiitake','shitake','hancock','peacock','cockpit','cocktail','woodcock','babcock','cockney','swank','swanky','wankel','snigger','torpedo','pedometer','retardant','badminton','therapist','therapists'];
   s text := lower(coalesce(p, ''));
@@ -319,9 +319,11 @@ begin
     return jsonb_build_object('ok', false, 'error', 'bad_nickname');
   end if;
   -- reserved or blocked names are refused, except for the account that already holds that exact name
-  -- (this is how the developer keeps their own name: set it once with SQL, see supabase/README.md)
+  -- or while the developer window is open (see supabase/README.md, "Keeping the developer nickname")
   if not public.name_ok(nick)
-     and not exists (select 1 from public.players where id = uid and lower(nickname) = lower(nick)) then
+     and not exists (select 1 from public.players where id = uid and lower(nickname) = lower(nick))
+     and not (lower(nick) = 'nyxapse'      -- developer window: opened by hand in SQL, closes by itself
+              and coalesce((select m.v::timestamptz from public.meta m where m.k = 'allow_reserved'), 'epoch'::timestamptz) > now()) then
     return jsonb_build_object('ok', false, 'error', 'bad_nickname');
   end if;
   if exists (select 1 from public.players where lower(nickname) = lower(nick) and id <> uid) then

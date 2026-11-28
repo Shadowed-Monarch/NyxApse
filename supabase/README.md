@@ -43,8 +43,7 @@ To see saves: `select nick_key, updated_at, length(blob) from public.cloud_saves
 - This cannot stop a determined cheater who reads the open-source code, but it makes cheating slow and short-lived.
   To remove a cheater: `update public.players set banned = true where lower(nickname) = lower('TheirName');`
 
-## Keeping the developer nickname (Shadowed)
-`shadowed` and `nyxapse` are reserved so nobody else can pretend to be you. The server refuses them, except for an account that already holds that exact name. To claim yours once:
-1. Join the leaderboard with any other nickname (for example `ShadowDev`).
-2. In the SQL Editor run: `update public.players set nickname = 'Shadowed' where lower(nickname) = lower('ShadowDev');`
-3. In the app, change your profile nickname to `Shadowed`. The server accepts it because your account already has it, and it keeps working after a Cloud save restore on a new phone.
+## Reserved nickname (nyxapse)
+`nyxapse` is reserved so nobody can pretend to be the game; the server refuses it. The developer nickname `Shadowed` is NOT reserved (it is allowed like any other name, first come first served, so join with it early).
+To use `nyxapse` yourself, open a 10-minute window in the SQL Editor, then join in the app within 10 minutes:
+`insert into public.meta (k, v) values ('allow_reserved', (now() + interval '10 minutes')::text) on conflict (k) do update set v = excluded.v;`

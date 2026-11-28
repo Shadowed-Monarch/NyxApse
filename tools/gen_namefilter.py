@@ -11,9 +11,9 @@ STRONG = """fuck fvck phuck fuking fucking motherfuck shit shyt bullshit bitch b
 dickhead cocksucker pussy penis vagina dildo blowjob handjob cumshot jizz wank wanker twat nigger nigga faggot retard spastic
 tranny chink rapist porn pornhub hentai neonazi hitler incest pedo paedo molest childporn killyourself
 admin moderator""".split()
-# Reserved for the developer: the SERVER refuses them (an account that already holds the name may keep it, see register_player),
+# Reserved for the developer: the SERVER refuses it (an account that already holds the name may keep it, see register_player),
 # but the app lets you type them so the developer can use their own name.
-RESERVED = """nyxapse shadowed""".split()
+RESERVED = """nyxapse""".split()
 # Blocked only as the WHOLE name or as a whole word in it (short words that appear inside innocent names)
 EXACT = """ass arse sex cum tit tits anal anus fag fags coon paki nazi nazis kkk kys xxx rape rapes raped nsfw dick cock boob boobs
 hoe thot milf orgy cuck spic kike loli shota mod mods staff official support owner dev system root
