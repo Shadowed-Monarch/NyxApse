@@ -1,49 +1,132 @@
-# Setting up the NyxApse leaderboard (Supabase)
+# 🧠 NyxApse
 
-The game works without any of this. Do these steps only when you want online leaderboards.
+**NyxApse** is a web-based mental training suite designed to sharpen your cognitive reflexes, mathematical speed, focus, and memory. Build your **Brain Power**, climb the ranks, and master your mental discipline.
 
-1. **Create a project** at supabase.com (the free plan is enough).
-2. **Allow anonymous players:** Authentication -> Sign In / Providers -> turn ON **Allow anonymous sign-ins**.
-3. **Create the database:** SQL Editor -> New query -> paste all of `supabase/schema.sql` -> **Run**.
-   If you see an error, copy it and ask for help; the script can be run again safely.
-4. **Add your project to the game:** Project Settings -> API. Copy the **Project URL** and the **anon public key**
-   into `js/config.js`. Both are public by design.
-   **Never** put the `service_role` key or your database password in any file in this repo.
-5. **Stop the free project from pausing:** free projects pause after a week without activity. In your GitHub repo go to
-   Settings -> Secrets and variables -> Actions and add two secrets: `SUPABASE_URL` and `SUPABASE_ANON_KEY` (same values as above).
-   The workflow in `.github/workflows/keepalive.yml` then pings the database twice a week.
-6. **Test:** open the game, make a nickname, switch on Settings -> Leaderboard, win a level, then open the Leaderboard.
+**[🚀 Play NyxApse Now](https://shadowed-monarch.github.io/NyxApse/)**
 
-## Upgrading from an older version
-This release adds the **Grammar** game and removes the old timer-based reward check (`bp_ok`). Run the new `schema.sql` once in the SQL Editor; it also drops the old function.
-Paste the new `schema.sql` into the SQL Editor and Run it again. It keeps your players and adds the new columns and tables.
-The first call after that puts everyone in Bronze 3, in groups of up to 30.
+---
 
-## How divisions work
-- 19 steps: Bronze 3, 2, 1, Silver 3, 2, 1, Gold, Platinum, Diamond, Master (3 steps each) and Legend.
-- Each division is split into groups of at most 30 (65 players become 3 groups of about 22). You only see your own group.
-- Every Monday (UTC) the server settles the week by itself, the first time anyone calls it: top players move up (Ascent Zone), bottom players move down (Drop Zone). Zone sizes per 30 players: Bronze 20 up / 5 down, Silver 15/5, Gold 12/7, Platinum 9/8, Diamond 7/9, Master 5/10, Legend 0/10. Bronze 3 never drops. Groups under 10 players never demote. You need 1 win in the week to move up.
-- A season is a calendar month. At its end the final division is saved, coins are paid, and everyone drops 2 steps (never below Bronze 3).
-- Coins for weekly and season results are paid once, by the game, after the server confirms them.
+## 🎮 Game Modes
+* **📝 Grammar:** Pick the word or phrase that fills the gap in the sentence. 10 right answers clear the level; each right answer adds 1 second and each wrong one costs 3. Harder grammar and more choices as you level up.
+* **🔢 Math:** Solve falling equations before they hit the bottom.
+* **⚪ Dots:** Tap numbered dots in order to train focus and visual coordination.
+* **🧠 Memory Matrix:** Memorize glowing blocks, then recall them. The grid grows with your level.
+* **🎯 Focus:** Type the *color* of the word, not the word itself. Trains attention and impulse control.
+* **🔴 Aim:** Pop the bubbles falling two at a time before time runs out. The goal grows from 15 to 20 pops by level 100, and bubbles get faster each level. Bubbles are smaller on phones.
+* **⚡ Reflex:** Dodge the falling bubbles and survive until the timer ends.
+* **🔷 Odd One Out:** Tap the one shape that differs in color, size or rotation. The grid grows with your level.
+- **🔲 N-Back:** A square lights up on a 3x3 grid. Tap SAME when it is where it was N steps ago. N grows from 1 to 5 as you level up and the pace gets faster. 3 mistakes fail the level. A classic working-memory trainer.
+- **🔁 Sequence:** Watch the squares light up one after another, then tap the same squares in the same order. The sequence grows as you level up; one wrong tap fails the level.
+- **⚡ Reaction:** Wait for green, then tap as fast as you can. Complete several clean trials to clear the level. Higher levels demand faster reactions.
+- **🎵 Simon:** Watch the colored pads light up, then repeat the sequence. Length grows with level; one mistake fails the round.
+- **🔤 Anagram:** Unscramble the letters into a real word. Solve the required number before time runs out. Longer words appear at higher levels.
 
-## Nickname filter
-`name_ok()` in `schema.sql` is generated from the word lists in `tools/gen_namefilter.py`, together with `js/namefilter.js`, so the app and the server agree. To add a word: edit the list, run `python3 tools/gen_namefilter.py`, paste the new `schema.sql` into the SQL Editor again, and push the new `js/namefilter.js`.
+## 🏆 Ranking System
+Sixteen ranks, from Student to Nyxborn, with a rank-up celebration and "BP to next rank" on the home screen:
+* 🎓 **Student:** 0 - 499 BP
+* 📜 **Scholar:** 500 - 1,499 BP
+* 🦉 **Sage:** 1,500 - 2,999 BP
+* 💡 **Genius:** 3,000 - 5,999 BP
+* ⚡ **Prodigy:** 6,000 - 9,999 BP
+* 👑 **Mastermind:** 10,000 - 19,999 BP
+* 🏆 **Grandmaster:** 20,000 - 49,999 BP
+* 🌌 **Overlord:** 50,000+ BP
+* 🗿 **Titan** 100,000 · ☄️ **Celestial** 200,000 · ♾️ **Eternal** 400,000 · 🐉 **Mythic** 800,000 · 🌠 **Transcendent** 1.5M · 🪐 **Cosmic** 3M · 💫 **Infinite** 6M · 🌑 **Nyxborn** 12M BP
+## ✨ Features
+* **Unlimited Levels:** Each game tracks its own level; speed and difficulty scale up.
+* **Two Currencies:** Each win earns Brain Power (level × 5 up to level 30, then slower), which sets your rank and never goes down, plus coins (5 + level, up to 55) that you spend in the shop.
+* **Skin Shop:** 32 accent skins bought with 🪙 coins: 20 solid colors (Blue 100 up to Gold 4,000), 5 animated skins (Aurora, Sunset, Ocean, Lava and the **Legendary Rainbow** at 10,000), and 7 you can only earn (Legend for level 100, Ember for a 30-day streak, and one for reaching each of Gold, Platinum, Diamond, Master and Legend on the leaderboard). Tap a skin to preview it before you buy. Buying skins never lowers your rank.
+* **Light / Dark / Auto Mode:** Choose it in ⚙️ Settings; it applies to every game.
+* **Daily Streak & Calendar:** Win a level each day to keep your streak. Your first win of the day pays bonus coins (streak days × 10, max 70), and a calendar on the home screen shows every day you played.
+* **Stats:** Streak, total wins, time trained and level per game on the home screen.
+* **Level Select:** Use ◀ ▶ in any game to replay lower levels.
+* **Save Tools:** Export, import or reset your progress in ⚙️ Settings → Data. With Cloud save on, Export shows a short code and a **QR code**, and Import can **scan the QR** with the camera (or read a photo or screenshot of it) on the new device. A long offline save code is still there as a fallback.
+* **Earnings Ledger (anti-cheat):** every win is written to a chained, signed log with the game, level, time and reward. Your Brain Power, coins and levels must match the log, and only a real finished round can add to them. Edits made in browser DevTools or the console are undone. It's a strong deterrent, not real security, since everything runs on the player's device.
+* **Settings (⚙️ on every page, opens as a side panel):** focus sound (brown, pink or white, with volume), sound effects, vibration, theme (dark, light or auto), a **Minimal** style (flat, sleek and fast: no glow, shadows, grain, blur or color animation, and it keeps your colors), a separate **Black & white** switch, a **Colorblind-friendly** switch (safe colors plus a symbol for each color in Focus, ✓/✕ marks in Memory), and switches for glow, grain, confetti, large text and compact layout.
+* **Profile & Menu:** pick a nickname and avatar on first launch, see your stats in your profile, and use the menu on the left of the home screen.
+* **Leaderboard (optional):** weekly boards of Brain Power earned, powered by Supabase. Off by default; you join with a nickname and avatar, with no email or account. The server re-checks every win. See `supabase/README.md` to set it up.
+* **Divisions and Seasons:** a ladder separate from your BP rank: Bronze 3 → 2 → 1, then Silver, Gold, Platinum, Diamond, Master and Legend (19 steps). You only see your own group (max 30, same division). Each week the **Ascent Zone** (▲) moves up, the **Drop Zone** (▼) moves down and everyone else is **Steady**; the zone sizes shrink as you climb. A season is a calendar month: at its end your final division is saved, coins are paid and everyone drops 2 steps. Your profile shows your best division with a small number for how many seasons you finished there (🥇²). Tap a name on the board to see that player's profile, and report cheaters.
+* **Privacy:** no ads, no analytics, no tracking. See `privacy.html`.
+* **Sound:** Adjustable-volume focus sound (brown, pink or white noise), plus win/lose sounds and vibration.
+* **Math Variety:** Subtraction unlocks at level 4, multiplication at level 8.
+* **Focus Buttons:** Tap color buttons instead of typing.
+* **Daily Challenge:** A 🎯 button on the home screen. Two or three games a day; win one level in each for +80 coins.
+* **Best Times:** Fastest clear is saved per game and level.
+* **How-to-Play Popups:** Shown the first time you open a game (reopen with ?).
+* **Pause Button:** Pause any running game with ⏸.
+* **Confetti:** Celebrates every win and new skin.
+* **Fair Timers:** Every game has a fixed timer (it cannot be changed), and it pauses when you switch tabs.
+* **Installable:** Add to your home screen and play offline (PWA).
+* **About Page:** Rules, ranks and tips, linked from the home screen.
+* **Local Progress:** Ranks, levels and skins are saved in your browser's `LocalStorage`.
+* **Responsive UI:** Works on desktop and mobile (mouse and touch).
 
-## Cloud save
-Optional (off by default, 16+). Tables `cloud_saves` and `cloud_fails`, and functions `cloud_save`, `cloud_restore` and `cloud_delete`. A save is found with nickname + 10-digit code (only a hash is stored). Five wrong guesses lock that nickname for an hour. Restoring also moves the player's leaderboard identity to the new phone. Saves unused for 400 days are deleted by the keep-alive `ping`.
-To see saves: `select nick_key, updated_at, length(blob) from public.cloud_saves order by updated_at desc;`
+## 🔊 Focus Sound
+The focus sound (⚙️ Settings → Sound) is **brown noise** by default, and you can switch to pink or white. It keeps playing as you move between pages. Brown noise is a deep, soft rumble, a bit like distant rain or a waterfall. White noise is brighter and hissier, like static.
 
-## How it stays honest
-- Nobody can read or write the tables directly. Every action goes through a function that checks the rules.
-- Game timers are fixed, so every win has the same reward formula, and the reward has to match it exactly (there is no timer-based scaling any more).
-- Each game has a fastest believable time, and a player can't log more than 240 wins an hour.
-- Boards reset every Monday (UTC), so cheaters can't stay on top.
-- A level can only be won if it is at most one above your best (the first time: up to 500), and nobody can log more than an hour of play in an hour.
-- Players with many impossible records are hidden until you review them, and a player reported by 5 different players is hidden too. Rankings, divisions and history exist only on the server; coins and skins are saved on the device and are cosmetic.
-- This cannot stop a determined cheater who reads the open-source code, but it makes cheating slow and short-lived.
-  To remove a cheater: `update public.players set banned = true where lower(nickname) = lower('TheirName');`
+Which one is better comes down to taste. Research on background noise and focus is mixed, almost all of it used white noise, and no solid study shows brown noise beating white. Quieter is usually better than louder. Phone speakers play deep sounds weakly, so brown noise sounds thinner there, and headphones give the full effect. The sound is only a relaxing background, not a medical tool.
 
-## Reserved nickname (nyxapse)
-`nyxapse` is reserved so nobody can pretend to be the game; the server refuses it. The developer nickname `Shadowed` is NOT reserved (it is allowed like any other name, first come first served, so join with it early).
-To use `nyxapse` yourself, open a 10-minute window in the SQL Editor, then join in the app within 10 minutes:
-`insert into public.meta (k, v) values ('allow_reserved', (now() + interval '10 minutes')::text) on conflict (k) do update set v = excluded.v;`
+## 📁 Project Structure
+```
+NyxApse/
+├── index.html, about.html, privacy.html
+├── math.html, dots.html, memory.html,
+│   grammar.html, stroop.html (Focus), aim.html, avoid.html (Reflex), oddout.html, nback.html, sequence.html
+├── css/
+│   ├── ui.css                      # shared responsive UI
+│   ├── shell.css                   # settings, menu, shop, minimal look (loads last)
+│   └── <page>.css                  # styles for each page
+├── js/
+│   ├── theme.js                    # skins, light/dark, saved looks
+│   ├── game.js                     # ranks, streaks, ledger, save protection, messages
+│   ├── shell.js                    # settings, profile, menu, focus sound, leaderboard screens
+│   ├── config.js                   # your Supabase URL and public key (empty by default)
+│   ├── leaderboard.js              # optional online leaderboard client
+│   ├── qr.js                       # makes and reads the restore QR code (original code, no libraries)
+│   └── <page>.js                   # logic for each page
+├── supabase/                       # database script + setup guide for the leaderboard
+├── .github/workflows/keepalive.yml # keeps a free Supabase project awake
+├── android/                        # the Android app (APK / F-Droid)
+├── fastlane/                       # store listing: description, icon, screenshots
+├── fdroid/                         # the entry you submit to F-Droid
+├── tools/set_version.py            # change the version everywhere at once
+├── docs/RELEASE.md                 # step-by-step release guide
+├── manifest.json, sw.js            # installable / offline support
+├── LICENSE                         # MIT
+└── logo.png, icon*.png, *.png      # images
+```
+
+## 🛠️ Technical Details
+* **Frontend:** HTML5, CSS3, JavaScript (ES6+). No frameworks.
+* **Data:** `LocalStorage` on your device. No account is needed. An online leaderboard (Supabase) is optional.
+* **Shared Theme:** `theme.js` applies the saved mode and skin to every page.
+* **Shared Logic:** `game.js` handles ranks, streaks, stats, sounds and save tools. `sw.js` + `manifest.json` make it installable.
+* **Deployment:** Hosted via GitHub Pages.
+
+> [!IMPORTANT]
+> **Data Note:** Clearing your site data or browser history will reset your Brain Power, levels, and unlocked skins.
+
+## 📱 Android app and F-Droid
+The `android/` folder is a small native app that shows the bundled game. It asks for the camera only when you tap **Scan QR code** to restore progress; nothing is recorded or sent. See `docs/RELEASE.md` for how to build the APK, publish on F-Droid and change the version.
+
+## 📄 License
+MIT, see the `LICENSE` file.
+
+## 👤 Author
+Developed and owned by **Shadowed**.
+* **GitHub:** [@shadowed-monarch](https://github.com/shadowed-monarch)
+
+## Polish
+* **Division badges:** each division family has its own SVG shield shape (so it also works without color) and dots for the step; Legend glows.
+* **Animations:** smooth screen, card and popup transitions, and an animated demo in every game's how-to. All animations turn off in Minimal style and with your device's "reduce motion" setting.
+* **Achievements:** 30 badges, each worth 25 coins, all behind one 🏅 button on the home screen.
+* **Keyboard:** Space or P pauses any game. N-Back uses Enter or J for SAME.
+* **Settings → Data → Clear app cache:** removes downloaded app files only. Your progress is kept.
+
+## Newest additions
+* **Daily challenge:** 2 or 3 different games a day (the same for everyone), played at your own level. After each one a popup counts down and opens the next game by itself (you can tap Stay).
+* **Settings side panel:** Settings slides in from the right with tabs for Sound, Look, Effects, Online and Data. It fits a phone screen and closes with ✕, a tap outside or Esc.
+* **30 drawn profile icons** (people, shadow, fire and game themes) next to the emoji avatars. They are original SVG drawings made by `tools/gen_avatars.py`.
+* **Nickname filter:** one English word list (`tools/gen_namefilter.py`) generates both the app check and the server check. It catches tricks like `sh.t`, `f u c k`, `$h1t` and stretched letters, and it keeps an allowlist so innocent names (Scunthorpe, Peacock) pass. Edit the lists in the tool, run it, and re-run `supabase/schema.sql`. Regression test: `node tools/test_namefilter.js`.
+* **Cloud save (optional, 16+):** automatic backup with a 10-digit code. After clearing data or on a new phone, open Settings → Data → Import and either scan the QR code or enter your nickname and the 10-digit code. Wrong guesses lock a nickname for an hour. A long offline save code still works as a manual backup (Export → Copy long offline code).
+* **Leaderboard age:** 16 or older, or older where your country requires it.
