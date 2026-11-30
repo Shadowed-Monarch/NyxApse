@@ -3,7 +3,9 @@
 let selectedLvl = parseInt(localStorage.getItem('bt_unlocked_seq')) || 1;
 
 function seqParams(L) {   // longer sequence every 3 levels (max 12), a little faster as you climb
-    return {n: Math.min(12, 3 + Math.floor((L - 1) / 3)), on: Math.max(300, 600 - L * 6), gap: Math.max(150, 280 - L * 3)};
+    const bump = (window.BT && BT.adapt) ? BT.adapt('seq') : 0;
+    const L2 = Math.max(1, L + bump);
+    return {n: Math.min(12, 3 + Math.floor((L2 - 1) / 3)), on: Math.max(260, 600 - L2 * 6), gap: Math.max(120, 280 - L2 * 3)};
 }
 function seqMake(n, rnd) {   // random squares, never the same square twice in a row
     const s = [];
@@ -63,6 +65,7 @@ class SeqGame {
             title.innerText = 'PERFECT!'; btn.innerText = 'NEXT LEVEL';
             btn.onclick = () => { selectedLvl++; this.updateUI(); this.start(); };
         } else {
+            if (window.BT && BT.noteFail) BT.noteFail('seq');
             title.innerText = 'WRONG SQUARE'; btn.innerText = 'TRY AGAIN';
             btn.onclick = () => this.start();
         }

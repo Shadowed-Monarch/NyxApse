@@ -89,6 +89,7 @@ class FocusGame {
             nextBtn.onclick = () => { location.reload(); };
             btnContainer.appendChild(nextBtn);
         } else {
+            if (window.BT && BT.noteFail) BT.noteFail('focus');
             const retryBtn = document.createElement('button');
             retryBtn.className = 'game-btn'; retryBtn.innerText = "RETRY";
             retryBtn.onclick = () => { this.start(); };

@@ -69,7 +69,9 @@ class SimonGame {
             if (this.pos >= this.seq.length) this.end('win');
         } else {
             this.pads.forEach(p => p.classList.add('bad'));
-            setTimeout(() => this.pads.forEach(p => p.classList.remove('bad')), 400);
+            const gc = document.getElementById('game-container');
+            gc.classList.add('nx-shake');
+            setTimeout(() => { this.pads.forEach(p => p.classList.remove('bad')); gc.classList.remove('nx-shake'); }, 400);
             this.end('lose');
         }
     }
@@ -89,10 +91,13 @@ class SimonGame {
             }
             localStorage.setItem('bt_coins', this.brains);
             title.innerText = 'PERFECT!';
+            document.getElementById('game-container').classList.add('nx-success');
+            setTimeout(() => document.getElementById('game-container').classList.remove('nx-success'), 600);
             btn.innerText = 'NEXT LEVEL';
             btn.onclick = () => { selectedLvl++; this.updateUI(); this.start(); };
             this.status('Level clear!');
         } else {
+            if (window.BT && BT.noteFail) BT.noteFail('simon');
             title.innerText = 'WRONG PAD';
             btn.innerText = 'TRY AGAIN';
             btn.onclick = () => this.start();

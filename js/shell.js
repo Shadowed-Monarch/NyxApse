@@ -308,7 +308,7 @@
  function openReset() {
   const online = !!(window.LB && LB.configured() && localStorage.getItem('bt_lb_session'));
   const m = modal(head('🗑 Start a new game?') +
-   '<p class="hint"><b>This erases everything on this device:</b> coins, levels, skins, badges, streaks, your profile and settings.</p>' +
+   '<p class="hint"><b>This erases everything on this device:</b> coins, levels, skins, badges, streaks, your profile, settings and the saved offline copy of the app. It is also the fix if the game gets stuck.</p>' +
    (online ? '<p class="hint"><b>It also deletes your leaderboard records and cloud backup from the server.</b> Your rank, division and restore code are gone for good, and <b>your nickname becomes free, so someone else can take it.</b></p>' : '') +
    '<p class="hint">This cannot be undone. Are you sure?</p><p class="hint" id="rs-note"></p>' +
    '<div class="bt-btns"><button class="bt-btn" data-close>Cancel</button><button class="bt-btn pri" id="rs-go" style="background:#d32f2f;border-color:#d32f2f;color:#fff">Yes, erase everything</button></div>');
@@ -328,8 +328,9 @@
  // ---------- Daily challenge popup ----------
  function openDaily() {
   const st = BT.dailyState(), next = st.list.find(k => !st.done.includes(k)), sk = BT.streak();
+  const theme = (BT.daily().theme || 'Mixed Training');
   const rows = st.list.map(k => { const d = st.done.includes(k); return '<a class="dc-row' + (d ? ' done' : '') + '" href="' + BT.FILES[k] + '"><span>' + (d ? '✅' : '▶') + '</span><b>' + esc(BT_GAMES[k]) + '</b><small>' + (d ? 'Done' : 'Win one level') + '</small></a>'; }).join('');
-  modal(head('🎯 Daily challenge') + '<p class="hint">' + (st.complete ? '✅ All done for today! Come back tomorrow for a new challenge.' : 'Win one level in each game below today. Everyone gets the same games. Finish them all for <b>+60 🪙</b>.') + '</p><div class="dc-list">' + rows + '</div>' +
+  modal(head('🎯 Daily challenge') + '<p class="hint">' + (st.complete ? '✅ All done for today! Come back tomorrow for a new challenge.' : 'Today\'s focus: <b>' + theme + '</b>. Win one level in each game below. Everyone gets the same set. Finish all for <b>+80 🪙</b>.') + '</p><div class="dc-list">' + rows + '</div>' +
    (!st.complete && next ? '<div class="bt-btns"><a class="bt-btn pri" href="' + BT.FILES[next] + '">▶ Start ' + esc(BT_GAMES[next]) + '</a></div>' : '') +
    '<p class="hint">🔥 Streak: <b>' + sk + '</b> day' + (sk === 1 ? '' : 's') + '. Days you finish the challenge get a ⭐ on the streak calendar.</p>');
  }

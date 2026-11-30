@@ -1,22 +1,25 @@
 /* anagram.js - unscramble words */
 let selectedLvl = parseInt(localStorage.getItem('bt_unlocked_anagram')) || 1;
 
+// Words by length. 'WORD|ALT1,ALT2' lists other real words made from the same letters, which also count as right.
 const WORDS = {
-    4: ['CODE','GAME','PLAY','MIND','FAST','SLOW','DARK','LIGHT','FIRE','WIND','STAR','MOON','ROCK','WAVE','TREE','BIRD','FISH','LION','WOLF','BEAR','CAKE','MILK','BOOK','PAGE','WORD','TIME','LIFE','LOVE','HOPE','DREAM','TEAM','GOAL','WIN','LOSE','JUMP','RUN','WALK','TALK','SING','DANCE','PAINT','DRAW','WRITE','READ','LEARN','TEACH','STUDY','FOCUS','POWER','BRAIN','SMART','QUICK','SHARP','CLEAR','CLEAN','FRESH','SWEET','SOUR','COLD','WARM','HARD','SOFT','OPEN','CLOSE','START','END','BEGIN','FINISH'],
-    5: ['BRAIN','FOCUS','SPEED','QUICK','SMART','SHARP','CLEAR','POWER','LEVEL','SCORE','TRAIN','LEARN','THINK','LOGIC','SOLVE','PUZZLE','MATCH','CLICK','TAP','SWIPE','LIGHT','COLOR','SHAPE','SOUND','MUSIC','RHYTHM','BEAT','PULSE','FLASH','GLOW','SHINE','BRIGHT','DARK','NIGHT','DAWN','DUSK','STORM','CLOUD','RAIN','SNOW','FLAME','SPARK','BLAZE','FROST','STONE','METAL','GLASS','WOOD','PAPER','CLOTH','SILK','COTTON','WOOL','LEATHER','RUBBER','PLASTIC'],
-    6: ['MEMORY','REFLEX','VISION','ACTION','REACTION','PATTERN','SEQUENCE','NUMBER','LETTER','SYMBOL','SYSTEM','METHOD','RESULT','ANSWER','PUZZLE','RIDDLE','ENIGMA','SECRET','HIDDEN','REVEAL','UNLOCK','REWARD','STREAK','RANKING','STATUS','PROFILE','AVATAR','THEME','SKIN','SHOP','COINS','BRAIN','POWER','MASTER','GENIUS','PRODIGY','TITAN','COSMIC','MYTHIC','ETERNAL'],
-    7: ['TRAINING','PRACTICE','EXERCISE','CHALLENGE','ACHIEVE','SUCCESS','VICTORY','PROGRESS','IMPROVE','DEVELOP','ENHANCE','SHARPEN','FOCUSSED','ATTENTION','CONCENTRATE','PRECISION','ACCURACY','AGILITY','DEXTERITY','REFLEXES','COGNITIVE','NEURONS','SYNAPSE','NETWORK','PATTERN','SEQUENCE','WORKING','MEMORY','EXECUTIVE','FUNCTION'],
-    8: ['REACTION','TRAINING','CHALLENGE','ACHIEVE','PROGRESS','IMPROVE','ATTENTION','PRECISION','AGILITY','COGNITIVE','SEQUENCE','WORKING','FUNCTION','MASTERMIND','OVERLORD','CELESTIAL','TRANSCEND','INFINITE','NYXBORN','LEADERBOARD','ACHIEVEMENT','STREAK','CALENDAR','SETTINGS','PROFILE']
+    4: ['BEAN|BANE','BEAR|ABER,BARE,BRAE','BEAT|ABET,BATE,BETA','BELL','BIRD','BOAT','BOOK|KOBO','CAKE','CARD','CODE|COED,DECO','COLD|CLOD','DARK','DAWN|WAND','DESK','DOOR|ODOR,ORDO,ROOD','DRAW|WARD','DUSK','FARM','FAST|AFTS,FATS','FIRE|FIER,IFER,RIFE','FISH','FOOT','FROG','GAME|MAGE,MEGA','GLOW','GOAL','HAND','HARD','HEAD|AHED,HADE,HAED','HILL','HOPE','JUMP','LAKE|KALE,LEAK','LAMP|PALM','LIFE|FILE,LIEF','LION|LINO,LOIN,NOIL','LOSE|OLES,SLOE,SOLE','LOVE|VOLE','MILK','MIND','MOON|MONO','NOSE|EONS,NOES,ONES,SONE','OPEN|NOPE,PEON,PONE','PAGE|GAPE,PEAG','PEAR|APER,PAER,PARE,RAPE,REAP','PLAY|PALY','PLUM|LUMP','RAIN','RICE|CIRE,ICER','RING|GRIN','ROAD|DORA','ROCK|CORK','ROOF','SAND|ANDS','SHIP|HIPS,PHIS,PISH','SHOP|HOPS,HOSP,PHOS,POSH,SOPH','SILK|ILKS','SING|GINS,IGNS,SIGN','SKIN|INKS,KINS,SINK','SLOW|LOWS,OWLS','SNOW|NOWS,OWNS,SOWN,WONS','SOFT|OFTS','SOUP|OPUS','SOUR|OURS','STAR|ARTS,ASTR,RATS,TARS','TALK','TEAM|MATE,MEAT,META,TAME','TIME|EMIT,ITEM,MITE','TREE|ETER,RETE,TEER','WALK','WALL','WARM','WAVE','WIND','WOLF|FLOW,FOWL','WOOD','WOOL','WORD'],
+    5: ['APPLE|APPEL','BEGIN|BEING,BINGE','BLAZE','BRAIN|BAIRN','BREAD|ABRED,ARBED,ARDEB,BADER,BARDE,BARED,BEARD,BRAED,DABER','CHAIR','CLEAN|LANCE','CLEAR|CALER,LACER','CLICK','CLOSE|COLES,ECOLS,SOCLE','CLOTH','CLOUD|COULD','COINS|CIONS,ICONS,SCION,SONIC','COLOR','DANCE|ACNED,CANED','DREAM|ARMED,DAMER,DERMA,MADER,MARED,RAMED','FIELD|FELID,FILED,LIFED','FLAME|FLEAM','FLASH|HALFS','FOCUS','FRESH','FROST|FORTS','GLASS|SLAGS','GRASS','HORSE|HEROS,HOERS,HOSER,OHSER,RHEOS,SHOER,SHORE','HOUSE','LEARN|LANER,NERAL,RENAL','LEMON|MELON','LEVEL','LIGHT','LOGIC','MATCH','METAL','MOUSE|MOUES','MUSIC','NIGHT|HTING,THING','OCEAN|CANOE','PAINT|PATIN,PINTA','PAPER|APPER','PIANO','PLANT','POWER|WOPER','PULSE|PULES','QUICK','RIVER','ROBOT','SCORE|CEROS,CORES,CORSE,COSER,SOCER','SHAPE|HEAPS,PHASE','SHARP|HARPS','SHINE','SMART|MARTS,TRAMS','SNAKE|SKEAN,SNEAK','SOLVE|LOVES,VOLES','SOUND|NODUS,UNDOS','SPARK|PARKS','SPEED|DEEPS,ESPED','START|TARTS','STONE|NOTES,ONSET,STENO,TONES','STORM|MORTS','STUDY|DUSTY,DUTYS','SWEET|TWEES','SWIPE|WIPES','TABLE|BLATE,BLEAT','TEACH|CHEAT,TACHE,THECA','THEME','THINK','TIGER|GITER','TITAN|TAINT','TRAIN|RIANT','WATER|TAWER','WHALE|WHEAL','WRITE|WITER','ZEBRA|BRAZE'],
+    6: ['ACTION|ATONIC,CATION','ANSWER|SWANER','AUTUMN','AVATAR','BANANA','BRIDGE|BEGIRD,BRIGED','BRIGHT','BUTTER','CANDLE|CLANED,LANCED','CASTLE|CLEATS,ECLATS','CHEESE','COSMIC|COMICS','COTTON','DOCTOR','DRIVER','ENIGMA|GAMINE','FARMER|FRAMER','FINISH','FLOWER|FOWLER,REFLOW,WOLFER','FOREST|FETORS,FORTES,FOSTER,SOFTER','GARDEN|DANGER,GANDER,GRANED,RANGED','GENIUS','GUITAR','HIDDEN|HINDED','ISLAND','LETTER','MASTER|ARMETS,STREAM,TAMERS','MEMORY','METHOD|MOTHED','MONKEY','MYTHIC|THYMIC','NUMBER','ORANGE|AGONER,ONAGER','PENCIL','PLANET|PLATEN','POTATO','PUZZLE','REFLEX|FLEXER','RESULT|LUSTER,RUSTLE,SLUTER,SUTLER,ULSTER','REVEAL|LAVEER,LEAVER,LEVAER,VALEER,VEALER,VELAER','RHYTHM','RIDDLE|DREIDL','ROCKET','RUBBER','SECRET|CERTES,ERECTS,RESECT,SECTER,TERCES','SILVER|LIVERS,LIVRES,SLIVER','SINGER|REIGNS,SERING,SIGNER','SPRING|RPSING','STATUS','STREAK|SKATER,STAKER,STRAKE,TAKERS,TASKER','SUMMER','SYMBOL','SYSTEM','TOMATO','UNLOCK','VISION','WINDOW','WINTER|TWINER'],
+    7: ['ACHIEVE','AGILITY','BALLOON','DEVELOP','DOLPHIN','ENHANCE','ETERNAL|ENTERAL,TELERAN','HOLIDAY|HYALOID','IMPROVE','KITCHEN|THICKEN','LEATHER|LATHEER','NETWORK','NEURONS|NONUSER','PATTERN|REPTANT','PLASTIC','PRODIGY','RANKING|KNARING,NARKING','SHARPEN','SUCCESS','SYNAPSE','VICTORY','WORKING'],
+    8: ['ACCURACY','BASEBALL','BIRTHDAY','CALENDAR|CARNALED','CARRIAGE|AGARICER','CHILDREN','ELEPHANT','EXERCISE|EXCISEER','FUNCTION','INFINITE','MOUNTAIN','OVERLORD','PLATFORM','PRACTICE','PROGRESS','REFLEXES','SEQUENCE','SETTINGS|TESTINGS,TSETSING','SHOULDER','SUNSHINE','TRAINING|RIANTING']
 };
 
 function anagramParams(L) {
-    const goal = Math.min(10, 4 + Math.floor(L / 6));
+    const bump = (window.BT && BT.adapt) ? BT.adapt('anagram') : 0;
+    const L2 = Math.max(1, L + bump);
+    const goal = Math.min(10, 4 + Math.floor(L2 / 6));
     let len = 4;
-    if (L >= 8) len = 5;
-    if (L >= 18) len = 6;
-    if (L >= 35) len = 7;
-    if (L >= 55) len = 8;
-    const time = Math.max(25, 50 - Math.floor(L / 4));
+    if (L2 >= 8) len = 5;
+    if (L2 >= 18) len = 6;
+    if (L2 >= 35) len = 7;
+    if (L2 >= 55) len = 8;
+    const time = Math.max(22, 50 - Math.floor(L2 / 4));
     return { goal, len, time };
 }
 
@@ -38,7 +41,7 @@ class AnagramGame {
         this.used = new Set();
         this.updateUI();
         document.addEventListener('keydown', e => {
-            if (!this.isPlaying) return;
+            if (!this.isPlaying || (window.BT && BT.paused)) return;
             if (e.key === 'Backspace') { this.clearAns(); e.preventDefault(); }
             else if (e.key === 'Enter') this.check();
             else if (/^[a-zA-Z]$/.test(e.key)) this.addLetter(e.key.toUpperCase());
@@ -77,6 +80,8 @@ class AnagramGame {
             if (!this.used.has(w)) break;
         }
         this.used.add(w);
+        const parts = w.split('|');
+        w = parts[0]; this.alts = parts[1] ? parts[1].split(',') : [];
         this.word = w;
         this.answer = [];
         this.avail = shuffle(w).split('');
@@ -119,17 +124,24 @@ class AnagramGame {
         this.nextWord();
     }
     check() {
-        if (this.answer.join('') === this.word) {
+        const guess = this.answer.join('');
+        if (guess === this.word || this.alts.includes(guess)) {
             this.solved++;
             document.getElementById('count').innerText = this.solved;
             this.time += 2;
             document.getElementById('time').innerText = this.time;
+            const gc = document.getElementById('game-container');
+            gc.classList.add('nx-success');
+            setTimeout(() => gc.classList.remove('nx-success'), 450);
             if (this.solved >= this.p.goal) this.end('win');
             else this.nextWord();
         } else {
             document.getElementById('answer').classList.add('wrong');
+            const gc = document.getElementById('game-container');
+            gc.classList.add('nx-shake');
             setTimeout(() => {
                 document.getElementById('answer').classList.remove('wrong');
+                gc.classList.remove('nx-shake');
                 this.clearAns();
             }, 400);
             this.time = Math.max(0, this.time - 2);
@@ -154,6 +166,7 @@ class AnagramGame {
             btn.innerText = 'NEXT LEVEL';
             btn.onclick = () => { selectedLvl++; this.updateUI(); this.start(); };
         } else {
+            if (window.BT && BT.noteFail) BT.noteFail('anagram');
             title.innerText = 'TIME OVER';
             btn.innerText = 'TRY AGAIN';
             btn.onclick = () => this.start();

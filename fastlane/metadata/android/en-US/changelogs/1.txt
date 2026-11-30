@@ -1,4 +1,4 @@
 v1.0.0
-- 13 brain games including new Reaction, Simon and Anagram
-- Daily challenge, streak calendar, ranks, skins and achievements
+- 13 brain games, including Grammar, Reaction, Simon and Anagram
+- Daily challenge, streak calendar, ranks, 32 skins, 50 drawn icons and 30 badges
 - Colorblind-friendly mode, themes, optional leaderboard and cloud save

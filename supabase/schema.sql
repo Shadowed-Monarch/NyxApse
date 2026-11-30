@@ -43,7 +43,7 @@ create table if not exists public.entries (
 -- (the list of games is re-written on every run, so new games such as Grammar are added to an existing database)
 alter table public.entries drop constraint if exists entries_game_check;
 alter table public.entries add constraint entries_game_check
-  check (game in ('grammar','math','dots','memory','focus','aim','reflex','odd','nback','seq'));
+  check (game in ('grammar','math','dots','memory','focus','aim','reflex','odd','nback','seq','react','simon','anagram'));
 create index if not exists entries_board         on public.entries (week, game, player_id);
 create index if not exists entries_player_recent on public.entries (player_id, created_at);
 create index if not exists entries_player_ts     on public.entries (player_id, ts);
@@ -357,7 +357,7 @@ declare
   v_max    int;
   v_cap    int;
   -- fastest believable clear for each game, in seconds
-  mins     jsonb := '{"grammar":8,"math":5,"dots":1.5,"memory":2.5,"focus":4,"aim":3,"odd":3,"nback":25,"seq":3,"reflex":17}'::jsonb;
+  mins     jsonb := '{"grammar":8,"math":5,"dots":1.5,"memory":2.5,"focus":4,"aim":3,"odd":3,"nback":25,"seq":3,"react":3,"simon":2,"anagram":4,"reflex":17}'::jsonb;
 begin
   perform public.settle();
   if uid is null or not exists (select 1 from public.players where id = uid and not banned) then
@@ -460,7 +460,7 @@ declare
 begin
   perform public.settle();
   v_se := v_nm + ((8 - extract(isodow from v_nm)::int) % 7);   -- first Monday of next month = season end
-  if p_game <> 'all' and p_game not in ('grammar','math','dots','memory','focus','aim','reflex','odd','nback','seq') then
+  if p_game <> 'all' and p_game not in ('grammar','math','dots','memory','focus','aim','reflex','odd','nback','seq','react','simon','anagram') then
     return jsonb_build_object('rows', '[]'::jsonb, 'me', null, 'week_start', wk, 'resets_in', 0, 'division', null);
   end if;
   select p.dv, p.grp into v_dv, v_grp from public.players p where p.id = uid and not p.banned;

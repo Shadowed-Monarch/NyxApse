@@ -14,17 +14,48 @@ const BT = {}; window.BT = BT;   // const globals are not on window by themselve
  const PAGES = {'grammar.html':'grammar','math.html':'math','dots.html':'dots','memory.html':'memory','stroop.html':'focus','aim.html':'aim','avoid.html':'reflex','oddout.html':'odd','nback.html':'nback','sequence.html':'seq','react.html':'react','simon.html':'simon','anagram.html':'anagram'};
  const FILES = {grammar:'grammar.html',math:'math.html',dots:'dots.html',memory:'memory.html',focus:'stroop.html',aim:'aim.html',reflex:'avoid.html',odd:'oddout.html',nback:'nback.html',seq:'sequence.html',react:'react.html',simon:'simon.html',anagram:'anagram.html'};
  const KEY = PAGES[location.pathname.split('/').pop()];
- BT.daily = () => {   // 2 or 3 different games, the same for everyone on a given day
+ BT.daily = () => {   // 2–3 games, same for everyone on a given day. Prefer cognitive variety.
   let h = 0; for (const ch of BT.today()) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  const pool = Object.keys(BT_GAMES), list = [], n = 2 + ((h >>> 3) % 2); let x = h;
-  for (let i = 0; i < n; i++) { x = (Math.imul(x, 1103515245) + 12345) >>> 0; list.push(pool.splice(Math.floor(x / 65536) % pool.length, 1)[0]); }
-  return {list, need: n};
+  // Domain buckets for better brain-training balance
+  const domains = {
+    speed: ['react','aim','focus','math'],
+    memory: ['memory','nback','seq','simon'],
+    attention: ['dots','odd','reflex','anagram'],
+    language: ['grammar','anagram','focus']
+  };
+  const pool = Object.keys(BT_GAMES);
+  const n = 2 + ((h >>> 3) % 2); // 2 or 3
+  const list = [];
+  let x = h;
+  // First pick one from different domains when possible
+  const domainKeys = Object.keys(domains);
+  const usedDom = new Set();
+  for (let i = 0; i < n && pool.length; i++) {
+    x = (Math.imul(x, 1103515245) + 12345) >>> 0;
+    // Prefer a domain not yet used
+    let candidates = pool.filter(g => {
+      for (const [d, arr] of Object.entries(domains)) {
+        if (arr.includes(g) && !usedDom.has(d)) return true;
+      }
+      return false;
+    });
+    if (!candidates.length) candidates = pool.slice();
+    const pick = candidates[Math.floor(x / 65536) % candidates.length];
+    list.push(pick);
+    pool.splice(pool.indexOf(pick), 1);
+    for (const [d, arr] of Object.entries(domains)) if (arr.includes(pick)) usedDom.add(d);
+  }
+  // Theme label for the day
+  // the label comes from the games actually picked: one skill -> that skill, otherwise a mix
+  const doms = [...new Set(list.map(g => Object.keys(domains).find(d => domains[d].includes(g))))];
+  const theme = doms.length === 1 ? {speed:'Speed & Focus', memory:'Working Memory', attention:'Attention Control', language:'Language & Logic'}[doms[0]] : 'Mixed Training';
+  return {list, need: n, theme};
  };
  BT.FILES = FILES;
  BT.dailyState = () => {   // what the Daily challenge button and popup show
   const k = BT.daily(), t = BT.today(); let pr; try { pr = JSON.parse(LS.getItem('bt_daily_prog')) || {}; } catch (e) { pr = {}; }
   const dn = pr.d === t && Array.isArray(pr.done) ? pr.done.filter(x => k.list.includes(x)) : [];
-  return {list: k.list, done: dn, complete: LS.getItem('bt_daily_done') === t};
+  return {list: k.list, done: dn, complete: LS.getItem('bt_daily_done') === t, theme: k.theme || 'Mixed Training'};
  };
  const SALT = 'bt1-Shadowed-7f3a', PROT = k => /^bt_(coins|unlocked_.+|skins|current_skin|wins|ach|streak|daily_total|pb|wallet|cal|best_streak|daily_prog|ledger|lbase|lanchor)$/.test(k);
  const hash = s => { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36); };
@@ -49,8 +80,8 @@ const BT = {}; window.BT = BT;   // const globals are not on window by themselve
  // ---------- Earnings ledger: every reward is a chained log entry, and your totals must match the log ----------
  const LEDGER_MAX = 200, GKEYS = ['grammar', 'math', 'dots', 'memory', 'focus', 'aim', 'reflex', 'odd', 'nback', 'seq', 'react', 'simon', 'anagram'];
  BT.SKINS = Object.fromEntries(BT_SKIN_LIST.map(s => [s.id, s.cost]));   // prices (earned skins can never be bought)
- BT.BONUS = {grammar: 10, math: 10, dots: 14, focus: 10, aim: 20, odd: 10, reflex: 0};   // most extra seconds a round can legitimately earn
- BT.MIN_S = {grammar: 8, math: 5, dots: 1.5, memory: 2.5, focus: 4, aim: 3, odd: 3, nback: 25, seq: 3};   // fastest believable clear, in seconds
+ BT.BONUS = {grammar: 10, math: 10, dots: 14, focus: 10, aim: 20, odd: 10, anagram: 20, reflex: 0};   // most extra seconds a round can legitimately earn
+ BT.MIN_S = {grammar: 8, math: 5, dots: 1.5, memory: 2.5, focus: 4, aim: 3, odd: 3, nback: 25, seq: 3, react: 3, simon: 2, anagram: 4};   // fastest believable clear, in seconds
  const lget = () => { try { return JSON.parse(LS.getItem('bt_ledger')) || []; } catch (e) { return []; } };
  const lbase = () => { try { return JSON.parse(LS.getItem('bt_lbase')); } catch (e) { return null; } };
  const lh = (prev, body) => hash(SALT + 'L' + prev + JSON.stringify(body));
@@ -102,6 +133,58 @@ const BT = {}; window.BT = BT;   // const globals are not on window by themselve
  BT.time = (k, base) => Math.max(3, Math.round(base + BT.off(k)));
  BT.timeFactor = k => { const d = BT.TIMERS[k]; if (!d) return 1; const o = BT.off(k); return Math.max(0.5, Math.min(1.5, d.inverse ? (d.base + o) / d.base : d.base / (d.base + o))); };
  BT.reward = l => l <= 30 ? l * 5 : 150 + Math.floor(Math.sqrt(l - 30)) * 5;
+ // Cognitive domains, adaptive difficulty, weekly practice (v1.0.0 training layer)
+ BT.DOMAINS = {
+  speed: {name:'Speed', icon:'⚡', games:['react','aim','math','reflex']},
+  memory: {name:'Memory', icon:'🧠', games:['memory','nback','seq','simon']},
+  attention: {name:'Attention', icon:'👁', games:['focus','dots','odd']},
+  verbal: {name:'Language', icon:'🔤', games:['grammar','anagram']}
+ };
+ BT.domainOf = g => Object.keys(BT.DOMAINS).find(d => BT.DOMAINS[d].games.includes(g)) || 'speed';
+ const readJSON = (k, fb) => { try { const o = JSON.parse(LS.getItem(k)); return o && typeof o === 'object' ? o : fb; } catch (e) { return fb; } };
+ BT.domainXP = () => readJSON('bt_domain_xp', {speed:0,memory:0,attention:0,verbal:0});
+ BT.adaptMap = () => readJSON('bt_adapt', {});
+ BT.adapt = g => { const s = BT.adaptMap()[g] || 0; return Math.max(-2, Math.min(3, s)); };
+ BT.noteFail = g => {
+  const m = BT.adaptMap(); m[g] = Math.max(-2, (m[g] || 0) - 1); BT.raw('bt_adapt', JSON.stringify(m));
+ };
+ const isoWeek = () => { const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() + 3 - ((d.getDay() + 6) % 7)); const w = new Date(d.getFullYear(),0,4); return d.getFullYear() + '-W' + String(1 + Math.round(((d - w) / 864e5 - 3 + ((w.getDay() + 6) % 7)) / 7)).padStart(2,'0'); };
+ BT.noteTrain = (g, lvl) => {
+  const dom = BT.domainOf(g), xp = BT.domainXP();
+  xp[dom] = (xp[dom] || 0) + 8 + Math.min(lvl, 20);
+  BT.raw('bt_domain_xp', JSON.stringify(xp));
+  const ad = BT.adaptMap(); ad[g] = Math.min(3, (ad[g] || 0) + 1); BT.raw('bt_adapt', JSON.stringify(ad));
+  const tday = BT.today();
+  let sess = readJSON('bt_session', {d: tday, n: 0, last: [], domains: []});
+  if (sess.d !== tday) sess = {d: tday, n: 0, last: [], domains: []};
+  sess.n++; sess.last = (sess.last || []).concat(g).slice(-4);
+  if (!sess.domains.includes(dom)) sess.domains.push(dom);
+  BT.raw('bt_session', JSON.stringify(sess));
+  const wk = isoWeek();
+  let week = readJSON('bt_week', {id: wk, domains: [], paid: false});
+  if (week.id !== wk) week = {id: wk, domains: [], paid: false};
+  if (!week.domains.includes(dom)) week.domains.push(dom);
+  const payWeek = !week.paid && week.domains.length >= 4;
+  if (payWeek) week.paid = true;
+  BT.raw('bt_week', JSON.stringify(week));
+  const msgs = [];
+  if (payWeek && BT.grant) BT.grant(40, 'Weekly mix: 4 domains');
+  if (sess.n === 4) msgs.push('Nice session. Short daily practice beats long grinds.');
+  const last3 = sess.last.slice(-3);
+  if (last3.length === 3 && last3.every(x => x === g) && sess.n >= 3) msgs.push('Try a different domain next — mixing skills trains more than repeating one game.');
+  msgs.forEach((m, i) => setTimeout(() => toast(m), 1600 + i * 1400));
+  BT.lastDomain = BT.DOMAINS[dom].name;
+  const box = document.getElementById('bt-domains'); if (box) BT.paintDomains(box);
+ };
+ BT.paintDomains = el => {
+  const xp = BT.domainXP(), week = readJSON('bt_week', {domains:[]});
+  el.innerHTML = Object.entries(BT.DOMAINS).map(([id, d]) => {
+   const v = xp[id] || 0, pct = Math.min(100, (v % 200) / 2);
+   const lvl = 1 + Math.floor(v / 200);
+   const on = (week.domains || []).includes(id) ? ' on' : '';
+   return '<div class="dom-row' + on + '"><span class="dom-name">' + d.icon + ' ' + d.name + '</span><span class="dom-bar"><i style="width:' + pct + '%"></i></span><b>D' + lvl + '</b></div>';
+  }).join('') + '<div class="dom-foot">Weekly mix: ' + ((week.domains || []).length) + '/4 domains' + (week.paid ? ' · bonus claimed' : ' · +40 🪙 at 4') + '. Scores track the trained skill, not general IQ.</div>';
+ };
  BT.rank = bp => BT_RANKS.filter(r => bp >= r.min).pop();
  BT.today = () => new Date().toDateString();
  const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -143,9 +226,9 @@ const BT = {}; window.BT = BT;   // const globals are not on window by themselve
  // Any increase of bt_coins = a win: sound, stats, daily bonus, rank-up
  let busy = false;
  BT.ctx = null;
- const reject = () => { BT.blocked = (BT.blocked || 0) + 1; if (document.body) toast('⚠️ That change was not earned in a game, so it was undone.'); };
+ const reject = why => { BT.blocked = (BT.blocked || 0) + 1; if (document.body) toast('⚠️ That change was not earned in a game, so it was undone.' + (why ? ' (' + why + ')' : '')); };
  function onWin(ctx) {
-  if (ctx.lvl > (num('bt_unlocked_' + KEY) || 1)) { reject(); return; }   // you can't win a level you haven't reached
+  if (ctx.lvl > (num('bt_unlocked_' + KEY) || 1)) { reject('level ' + ctx.lvl + ' is not unlocked'); setTimeout(() => location.reload(), 2500); return; }   // you can't win a level you haven't reached; the page reloads so the shown level matches the save
   busy = true;
   const lvl = ctx.lvl, old = num('bt_coins'), tf = BT.timeFactor(KEY), tday = BT.today(), lday = LS.getItem('bt_last_day'), msgs = [];
   const bpGain = Math.round(BT.reward(lvl) * tf);                        // the game never decides the reward, this code does
@@ -162,7 +245,7 @@ const BT = {}; window.BT = BT;   // const globals are not on window by themselve
    if (pr.d !== tday || !Array.isArray(pr.done)) pr = {d: tday, done: []};
    if (!pr.done.includes(KEY)) {
     pr.done.push(KEY); BT.raw('bt_daily_prog', JSON.stringify(pr));
-    if (pr.done.length >= dc.list.length) { BT.raw('bt_daily_done', tday); BT.raw('bt_daily_total', num('bt_daily_total') + 1); BT.markDay(2); gain += 60; msgs.push('🎯 Daily challenge complete! +60 🪙'); }
+    if (pr.done.length >= dc.list.length) { BT.raw('bt_daily_done', tday); BT.raw('bt_daily_total', num('bt_daily_total') + 1); BT.markDay(2); gain += 80; msgs.push('🎯 Daily challenge complete! +80 🪙'); }
     else { const nx = dc.list.find(k => !pr.done.includes(k)); msgs.push('🎯 Daily challenge ' + pr.done.length + '/' + dc.list.length); BT.dailyNext(nx, pr.done.length, dc.list.length); }
    }
   }
@@ -179,6 +262,7 @@ const BT = {}; window.BT = BT;   // const globals are not on window by themselve
   if ((num('bt_unlocked_' + KEY) || 1) === lvl) BT.raw('bt_unlocked_' + KEY, lvl + 1);
   BT.lastCoins = gain; BT.lastTF = tf; BT.lastReward = bpGain; BT.newBest = msgs.some(m => m.includes('New best'));
   if (typeof game !== 'undefined' && 'brains' in game) { game.brains = bp; game.updateUI && game.updateUI(); }
+  if (KEY) BT.noteTrain(KEY, lvl);
   beep([[523,.12],[659,.12],[784,.25]]); buzz(60);
   msgs.forEach((m, i) => setTimeout(() => toast(m), i * 1200));
   confetti(); checkAch();
@@ -191,7 +275,7 @@ const BT = {}; window.BT = BT;   // const globals are not on window by themselve
   if (this !== LS || !PROT(k)) return rawSet.call(this, k, v);          // settings, profile and so on are stored normally
   verify();                                                              // undo any outside edit first
   const ctx = BT.ctx;
-  if (k === 'bt_coins') { if (ctx && ctx.win && !busy) onWin(ctx); else reject(); return; }
+  if (k === 'bt_coins') { if (ctx && ctx.win && !busy) onWin(ctx); else reject(ctx ? ctx.why : 'no game running'); return; }
   if (k.indexOf('bt_unlocked_') === 0) {
    const g = k.slice(12), cur = num(k) || 1;
    if (!(ctx && ctx.win && g === ctx.key && Number(v) === ctx.lvl + 1 && (cur === ctx.lvl || cur === ctx.lvl + 1))) reject();   // allowed: the level comes from the win entry below
@@ -334,7 +418,7 @@ const BT = {}; window.BT = BT;   // const globals are not on window by themselve
   } else {
    h.textContent = pick(WIN_MSGS, 'w');
    try { sessionStorage.removeItem('bt_ls_' + KEY + '_' + lvl); } catch (e) {}
-   p.textContent = '+' + (BT.lastReward || BT.reward(lvl)) + ' BP · +' + (BT.lastCoins || 0) + ' 🪙 · Level ' + lvl + ' cleared' + (BT.lastTF && BT.lastTF !== 1 ? ' · timer ×' + BT.lastTF.toFixed(2) : '') + (BT.newBest ? ' · ⚡ New best time!' : '');
+   p.textContent = '+' + (BT.lastReward || BT.reward(lvl)) + ' BP · +' + (BT.lastCoins || 0) + ' 🪙 · Level ' + lvl + ' cleared' + (BT.lastDomain ? ' · ' + BT.lastDomain : '') + (BT.lastTF && BT.lastTF !== 1 ? ' · timer ×' + BT.lastTF.toFixed(2) : '') + (BT.newBest ? ' · ⚡ New best time!' : '');
   }
   h.after(p);
  }
@@ -371,8 +455,14 @@ const BT = {}; window.BT = BT;   // const globals are not on window by themselve
   const s = prompt('Paste your save code:'); if (!s) return;
   if (!BT.applySave(s)) alert('Invalid, edited or old save code. Export a fresh code from the updated game.');
  };
- BT.resetSave = force => {   // force = the Reset popup in Settings already asked
-  if (force || confirm('Erase ALL progress? This cannot be undone.')) { Object.keys(LS).filter(k => k.startsWith('bt_')).forEach(k => LS.removeItem(k)); location.reload(); }
+ BT.resetSave = async force => {   // force = the Reset popup in Settings already asked
+  if (!(force || confirm('Erase ALL progress, settings and offline copies on this device? This cannot be undone.'))) return;
+  try { LS.clear(); } catch (e) { /* ignore */ }                                                               // every saved value
+  try { sessionStorage.clear(); } catch (e) { /* ignore */ }
+  try { if (window.caches) for (const k of await caches.keys()) await caches.delete(k); } catch (e) { /* ignore */ }   // offline copies of the pages
+  try { if (navigator.serviceWorker) for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); } catch (e) { /* ignore */ }
+  try { if (window.indexedDB && indexedDB.databases) for (const d of await indexedDB.databases()) indexedDB.deleteDatabase(d.name); } catch (e) { /* ignore */ }
+  location.replace('index.html');                                                                               // fresh start from the home page
  };
 
  document.addEventListener('DOMContentLoaded', () => {
@@ -438,13 +528,20 @@ const BT = {}; window.BT = BT;   // const globals are not on window by themselve
   }
   const got = checkAch();
   const ds = document.getElementById('daily-state');
-  if (ds) { const st = BT.dailyState(); ds.textContent = st.complete ? '✅' : st.done.length + '/' + st.list.length; }
+  if (ds) {
+    const st = BT.dailyState();
+    ds.textContent = st.complete ? '✅' : st.done.length + '/' + st.list.length;
+    const btn = ds.closest('.quick-btn') || ds.parentElement;
+    if (btn) btn.classList.toggle('daily-pending', !st.complete && st.done.length < st.list.length);
+  }
   const dl = document.getElementById('bt-daily');
   if (dl) {
    const k = BT.daily(), done = LS.getItem('bt_daily_done') === BT.today(); let pr; try { pr = JSON.parse(LS.getItem('bt_daily_prog')) || {}; } catch (e) { pr = {}; }
    const dn = pr.d === BT.today() && Array.isArray(pr.done) ? pr.done : [];
-   dl.innerHTML = done ? '✅ Daily challenge complete! Come back tomorrow.' : '🎯 Daily challenge: ' + k.list.map(x => (dn.includes(x) ? '✅ ' : '▶ ') + '<a href="' + FILES[x] + '" style="color:var(--accent)">' + BT_GAMES[x] + '</a>').join(' → ') + ' · +60 🪙';
+   dl.innerHTML = done ? '✅ Daily challenge complete! Come back tomorrow.' : '🎯 ' + (k.theme || 'Mixed') + ': ' + k.list.map(x => (dn.includes(x) ? '✅ ' : '▶ ') + '<a href="' + FILES[x] + '" style="color:var(--accent)">' + BT_GAMES[x] + '</a>').join(' → ') + ' · +80 🪙';
   }
+  const domEl = document.getElementById('bt-domains');
+  if (domEl && BT.paintDomains) BT.paintDomains(domEl);
   const as = document.getElementById('ach-state');
   if (as) as.textContent = got.length + '/' + ACH.length;
   const ac = document.getElementById('bt-ach');
@@ -485,7 +582,8 @@ const BT = {}; window.BT = BT;   // const globals are not on window by themselve
     const e0 = game.end.bind(game);
     game.end = (res, ...a) => {
      const sec = BT.t0 ? (Date.now() - BT.t0) / 1000 : 0, need = KEY === 'reflex' ? BT.time('reflex', 20) - 3 : (BT.MIN_S[KEY] || 3);
-     BT.ctx = {win: res === 'win' && sec >= need && (BT.active || 0) <= (BT.maxActive || Infinity) && typeof selectedLvl !== 'undefined', key: KEY, lvl: typeof selectedLvl !== 'undefined' ? selectedLvl : 1, sec};
+     const why = res !== 'win' ? 'not a win' : sec < need ? 'cleared in ' + sec.toFixed(1) + 's, minimum ' + need + 's' : (BT.active || 0) > (BT.maxActive || Infinity) ? 'played too long' : typeof selectedLvl === 'undefined' ? 'no level' : '';
+     BT.ctx = {win: !why, why, key: KEY, lvl: typeof selectedLvl !== 'undefined' ? selectedLvl : 1, sec};
      try { return e0(res, ...a); } finally { BT.ctx = null; clearInterval(BT._ai); }
     };
    }
