@@ -50,7 +50,6 @@ header {
     text-shadow: none; filter: drop-shadow(0 0 18px var(--shadow-color));
 }
 .hero p { color: var(--subtext); letter-spacing: 2px; margin-top: 6px; text-transform: uppercase; font-size: 0.9rem; }
-.dev-credit { font-size: 0.7rem; color: var(--subtext); margin-top: 10px; letter-spacing: 1px; text-transform: uppercase; }
 
 .brain-display {
     background: rgba(255, 119, 255, 0.1); padding: 8px 15px; border-radius: 12px;
@@ -66,6 +65,13 @@ header {
 }
 .progress-bar { width: 100%; height: 12px; background: var(--border); border-radius: 8px; margin-top: 14px; overflow: hidden; }
 #rank-progress { height: 100%; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #fff)); width: 0%; transition: width 0.6s cubic-bezier(.2,.8,.2,1); box-shadow: 0 0 12px var(--shadow-color); border-radius: 8px; }
+
+.domain-panel { width: 90%; max-width: 560px; background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 14px 16px 10px; margin-bottom: 8px; box-sizing: border-box; }
+.dom-row { display: grid; grid-template-columns: 118px 1fr 36px; gap: 8px; align-items: center; margin: 7px 0; font-size: .85rem; }
+.dom-row.on .dom-name { color: var(--accent); }
+.dom-bar { height: 8px; background: var(--border); border-radius: 8px; overflow: hidden; }
+.dom-bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #fff)); border-radius: 8px; transition: width .5s cubic-bezier(.2,.8,.2,1); }
+.dom-foot { margin-top: 8px; font-size: .75rem; color: var(--subtext); line-height: 1.45; text-align: center; }
 
 .section-label {
     width: 90%; max-width: 800px; text-align: left; 

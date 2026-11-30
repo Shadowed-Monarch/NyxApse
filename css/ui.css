@@ -115,3 +115,74 @@ html.kb #ans { padding: 8px !important; font-size: 1.3rem !important; }
 /* ---- Performance: keep game areas isolated so the browser repaints less ---- */
 #game-container { contain: layout paint; touch-action: manipulation; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
 body { overscroll-behavior: none; }
+
+/* ========== v1.0.0 polish: shared animations & feedback ========== */
+@keyframes nx-fade-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes nx-pop {
+  0%   { transform: scale(0.92); opacity: 0; }
+  70%  { transform: scale(1.04); }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes nx-pulse-soft {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 40%, transparent); }
+  50%      { box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent) 0%, transparent); }
+}
+@keyframes nx-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-7px); }
+  40% { transform: translateX(7px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+@keyframes nx-success-flash {
+  0%   { box-shadow: inset 0 0 0 0 transparent; }
+  30%  { box-shadow: inset 0 0 0 4px #2ec4b6, 0 0 24px #2ec4b688; }
+  100% { box-shadow: inset 0 0 0 0 transparent; }
+}
+@keyframes nx-ready-pulse {
+  0%, 100% { filter: brightness(1); }
+  50%      { filter: brightness(1.15); }
+}
+
+html.bt-anim .game-card {
+  animation: nx-fade-up 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+html.bt-anim .game-card:nth-child(1)  { animation-delay: 0.02s; }
+html.bt-anim .game-card:nth-child(2)  { animation-delay: 0.05s; }
+html.bt-anim .game-card:nth-child(3)  { animation-delay: 0.08s; }
+html.bt-anim .game-card:nth-child(4)  { animation-delay: 0.11s; }
+html.bt-anim .game-card:nth-child(5)  { animation-delay: 0.14s; }
+html.bt-anim .game-card:nth-child(6)  { animation-delay: 0.17s; }
+html.bt-anim .game-card:nth-child(7)  { animation-delay: 0.20s; }
+html.bt-anim .game-card:nth-child(8)  { animation-delay: 0.23s; }
+html.bt-anim .game-card:nth-child(9)  { animation-delay: 0.26s; }
+html.bt-anim .game-card:nth-child(10) { animation-delay: 0.29s; }
+html.bt-anim .game-card:nth-child(11) { animation-delay: 0.32s; }
+html.bt-anim .game-card:nth-child(12) { animation-delay: 0.35s; }
+html.bt-anim .game-card:nth-child(13) { animation-delay: 0.38s; }
+
+html.bt-anim #btn-container h1 {
+  animation: nx-pop 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+
+/* Daily challenge button subtle pulse when incomplete */
+html.bt-anim .quick-btn:has(#daily-state:not(:empty)):not(:has(#daily-state:empty)) {
+  /* fallback handled in JS class */
+}
+html.bt-anim .quick-btn.daily-pending {
+  animation: nx-pulse-soft 2.2s ease-in-out infinite;
+}
+
+#game-container.nx-shake { animation: nx-shake 0.38s ease; }
+#game-container.nx-success { animation: nx-success-flash 0.55s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  html.bt-anim .game-card,
+  html.bt-anim #btn-container h1,
+  html.bt-anim .quick-btn.daily-pending {
+    animation: none !important;
+  }
+}

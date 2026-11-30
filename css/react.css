@@ -24,3 +24,22 @@ header { width: 100%; padding: 10px 20px; display: flex; justify-content: space-
 }
 #btn-container h1 { margin: 0; }
 .game-btn { padding: 15px 40px; font-size: 1.5rem; background: var(--bg); color: var(--text); border: 2px solid var(--accent); border-radius: 30px; cursor: pointer; margin-top: 18px; }
+
+/* Extra visual polish for Reaction */
+#game-container.ready {
+  animation: nx-ready-pulse 1.6s ease-in-out infinite;
+}
+html.bt-min #game-container.ready { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  #game-container.ready { animation: none; }
+}
+#game-container.go {
+  background: linear-gradient(145deg, #1a9e4a, #27d06a);
+  color: #fff;
+}
+#game-container.fail {
+  background: linear-gradient(145deg, #8b1a1a, #c0392b);
+}
+#game-container.good {
+  background: linear-gradient(145deg, #1a5a8a, #3498db);
+}
