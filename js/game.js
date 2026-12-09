@@ -602,6 +602,6 @@ const BT = {}; window.BT = BT;   // const globals are not on window by themselve
    };
    (vv || window).addEventListener('resize', fit); if (vv) vv.addEventListener('scroll', fit); fit();
   }
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !/NyxApseApp/.test(navigator.userAgent)) navigator.serviceWorker.register('sw.js').catch(() => {});
  });
 })();

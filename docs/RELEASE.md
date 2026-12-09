@@ -80,3 +80,6 @@ Notes: F-Droid signs with its own key, so people must not mix GitHub and F-Droid
 ## Fresh start (BT_EPOCH)
 `js/theme.js` has `BT_EPOCH = 'fresh-1'`. Every device that opens a version with a new epoch value erases its saved NyxApse data once (all `bt_*` keys), online or offline, and then keeps its progress as normal. Test installs from before the release start clean this way.
 **Do not change `BT_EPOCH` after the public release**, because that erases real players' progress. Change it only on purpose.
+
+## Android app address
+The app serves its bundled pages from the secure address `https://appassets.androidplatform.net/` (answered by `MainActivity.shouldInterceptRequest`, no internet needed). A `file://` address is treated as insecure by the WebView, which silently blocks the camera. The app adds `NyxApseApp` to the user agent; the web code uses it to skip the offline-cache service worker inside the app. Saved data lives under this https origin, so it is separate from a browser's copy of the site.

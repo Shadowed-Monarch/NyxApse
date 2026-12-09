@@ -159,7 +159,7 @@
   catch (e) {
    v.style.display = 'none';
    let st = ''; try { st = (await navigator.permissions.query({name: 'camera'})).state; } catch (e2) { /* not supported here */ }
-   const inApp = location.protocol === 'file:', tail = ' You can also use a photo or screenshot of the QR code.';
+   const inApp = location.protocol === 'file:' || /NyxApseApp/.test(navigator.userAgent), tail = ' You can also use a photo or screenshot of the QR code.';
    note(e && e.name === 'NotAllowedError'
     ? (inApp ? 'The app was not given the camera. Open Android Settings, then Apps, NyxApse, Permissions, and allow Camera. If Camera is not listed there, install the newest version of the app.'
        : st === 'denied' ? 'The camera is blocked for this site. Tap the lock icon in the address bar, open Permissions, allow Camera, then reload.'
