@@ -4,12 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="icon.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
     <title>NyxApse | Brain Training Game</title>
     <link rel="manifest" href="manifest.json">
-    <meta name="theme-color" content="#050505">
+    <meta name="description" content="NyxApse is a free brain-training suite: 19 quick games for memory, focus, maths, reaction and more, with ranks, skins, daily streaks and friendly challenges.">
+    <meta name="theme-color" content="#050505" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
     <meta property="og:title" content="NyxApse - Master your mind speed">
-    <meta property="og:description" content="13 brain games, ranks, skins and daily streaks. Free to play.">
-    <meta property="og:image" content="https://shadowed-monarch.github.io/NyxApse/logo.png">
+    <meta property="og:description" content="19 brain games, ranks, skins and daily streaks. Free to play.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="logo.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="NyxApse">
     <link rel="stylesheet" href="css/index.css?v=1.0.0">
     <link rel="stylesheet" href="css/ui.css?v=1.0.0">
     <link rel="stylesheet" href="css/shell.css?v=1.0.0">
@@ -20,7 +28,7 @@
 
     <header>
         <div class="logo-area">
-            <button id="menu-btn" class="header-btn" onclick="NX.menu()" aria-label="Menu">☰</button>
+            <button id="menu-btn" class="header-btn" onclick="NX.menu()" aria-label="Menu" aria-controls="dock" aria-expanded="false">☰</button>
             <img src="logo.png" alt="" class="site-logo">
             <span>Nyx<span style="color:var(--accent)">Apse</span></span>
         </div>
@@ -57,6 +65,7 @@
         <button class="quick-btn" onclick="NX.openRanks()">🏆 Leaderboard</button>
         <button class="quick-btn" onclick="NX.openAch()">🏅 Achievements <small id="ach-state"></small></button>
         <button class="quick-btn" onclick="toggleShop()">🎨 Skin shop</button>
+        <button class="quick-btn" onclick="BT.surprise()">🎲 Surprise me</button>
     </div>
 
     <div class="section-label">COGNITIVE DOMAINS</div>
@@ -66,56 +75,80 @@
 
     <div class="game-grid">
         <a href="grammar.html" class="game-card">
-            <img src="grammar.png" alt="Grammar">
+            <img src="grammar.png" alt="" loading="lazy" decoding="async">
             <h3>GRAMMAR</h3>
         </a>
         <a href="math.html" class="game-card">
-            <img src="maths.png" alt="Math">
+            <img src="maths.png" alt="" loading="lazy" decoding="async">
             <h3>MATH</h3>
         </a>
         <a href="dots.html" class="game-card">
-            <img src="Dots.png" alt="Dots">
+            <img src="Dots.png" alt="" loading="lazy" decoding="async">
             <h3>DOTS</h3>
         </a>
         <a href="memory.html" class="game-card">
-            <img src="memory.png" alt="Memory">
+            <img src="memory.png" alt="" loading="lazy" decoding="async">
             <h3>MEMORY</h3>
         </a>
         <a href="stroop.html" class="game-card">
-            <img src="Focus.png" alt="Focus">
+            <img src="Focus.png" alt="" loading="lazy" decoding="async">
             <h3>FOCUS</h3>
         </a>
         <a href="aim.html" class="game-card">
-            <img src="Aim.png" alt="Aim">
+            <img src="Aim.png" alt="" loading="lazy" decoding="async">
             <h3>AIM</h3>
         </a>
         <a href="avoid.html" class="game-card">
-            <img src="Reflex.png" alt="Reflex">
+            <img src="Reflex.png" alt="" loading="lazy" decoding="async">
             <h3>REFLEX</h3>
         </a>
         <a href="oddout.html" class="game-card">
-            <img src="oddout.png" alt="Odd One Out">
+            <img src="oddout.png" alt="" loading="lazy" decoding="async">
             <h3>ODD ONE</h3>
         </a>
         <a href="nback.html" class="game-card">
-            <img src="nback.png" alt="N-Back">
+            <img src="nback.png" alt="" loading="lazy" decoding="async">
             <h3>N-BACK</h3>
         </a>
         <a href="sequence.html" class="game-card">
-            <img src="sequence.png" alt="Sequence">
+            <img src="sequence.png" alt="" loading="lazy" decoding="async">
             <h3>SEQUENCE</h3>
         </a>
         <a href="react.html" class="game-card">
-            <img src="react.png" alt="Reaction">
+            <img src="react.png" alt="" loading="lazy" decoding="async">
             <h3>REACTION</h3>
         </a>
         <a href="simon.html" class="game-card">
-            <img src="simon.png" alt="Simon">
+            <img src="simon.png" alt="" loading="lazy" decoding="async">
             <h3>SIMON</h3>
         </a>
         <a href="anagram.html" class="game-card">
-            <img src="anagram.png" alt="Anagram">
+            <img src="anagram.png" alt="" loading="lazy" decoding="async">
             <h3>ANAGRAM</h3>
+        </a>
+        <a href="typing.html" class="game-card">
+            <img src="typing.png" alt="" loading="lazy" decoding="async">
+            <h3>TYPING SPRINT</h3>
+        </a>
+        <a href="sort.html" class="game-card">
+            <img src="sort.png" alt="" loading="lazy" decoding="async">
+            <h3>NUMBER SORT</h3>
+        </a>
+        <a href="color.html" class="game-card">
+            <img src="color.png" alt="" loading="lazy" decoding="async">
+            <h3>COLOR RUSH</h3>
+        </a>
+        <a href="chain.html" class="game-card">
+            <img src="chain.png" alt="" loading="lazy" decoding="async">
+            <h3>WORD CHAIN</h3>
+        </a>
+        <a href="image.html" class="game-card">
+            <img src="image.png" alt="" loading="lazy" decoding="async">
+            <h3>IMAGE MATCH</h3>
+        </a>
+        <a href="recall.html" class="game-card">
+            <img src="recall.png" alt="" loading="lazy" decoding="async">
+            <h3>PATTERN RECALL</h3>
         </a>
     </div>
 
@@ -142,6 +175,7 @@
         <button onclick="NX.go('shop')"><span>🛒</span>Shop</button>
         <button onclick="NX.go('daily')"><span>🎯</span>Daily challenge</button>
         <button onclick="NX.go('ranks')"><span>🏆</span>Leaderboard</button>
+        <button onclick="NX.go('friends')"><span>👥</span>Friends</button>
         <button onclick="NX.go('ach')"><span>🏅</span>Achievements</button>
         <button onclick="NX.go('profile')"><span>👤</span>Profile</button>
         <button onclick="NX.go('settings')"><span>⚙️</span>Settings</button>
