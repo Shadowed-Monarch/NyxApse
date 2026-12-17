@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+        <link rel="icon" type="image/png" href="sort.png">
+    <title>Number Sort | NyxApse</title>
+    <script src="js/theme.js?v=1.0.0"></script>
+    <script src="js/game.js?v=1.0.0"></script>
+    <script src="js/shell.js?v=1.0.0"></script>
+    <script src="js/config.js?v=1.0.0"></script>
+    <script src="js/avatars.js?v=1.0.0"></script>
+    <script src="js/namefilter.js?v=1.0.0"></script>
+    <script src="js/leaderboard.js?v=1.0.0"></script>
+    <link rel="stylesheet" href="css/sort.css?v=1.2.0">
+
+    <link rel="stylesheet" href="css/ui.css?v=1.0.0">
+    <link rel="stylesheet" href="css/shell.css?v=1.0.0">
+</head>
+<body>
+    <header>
+        <a href="index.html" style="text-decoration:none; color:var(--text); font-weight:bold;">← HOME</a>
+        <div style="font-weight:bold;">LEVEL <span id="lvl-display">1</span></div>
+        <div class="brain-wrap"><span>🧠</span> <span id="total-brains">0</span></div>
+    </header>
+    <div id="stats">
+        <div>Next: <span id="next">1</span>/<span id="goal">9</span></div>
+        <div>Time: <span id="time">20</span>s</div>
+    </div>
+    <div id="game-container" data-hint="Tap the numbers from smallest to largest.">
+        <div id="btn-container"></div><div id="num-grid"></div>
+    </div>
+    <button id="start-btn" class="game-btn" onclick="game.start()">START</button>
+    <script src="js/sort.js?v=1.2.0"></script>
+</body>
+</html>
