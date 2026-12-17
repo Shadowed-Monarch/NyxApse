@@ -1,8 +1,15 @@
 {
+  "id": "./",
   "name": "NyxApse",
   "short_name": "NyxApse",
+  "description": "Brain-training: 19 quick games for memory, focus, maths, reaction, sequences and more.",
+  "lang": "en",
+  "dir": "ltr",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
+  "orientation": "any",
+  "categories": ["games", "education", "health"],
   "background_color": "#050505",
   "theme_color": "#050505",
   "icons": [
