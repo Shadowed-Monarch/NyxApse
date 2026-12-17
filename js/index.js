@@ -3,10 +3,13 @@ const ranks = BT_RANKS;
 
 let userBrains, unlocked, currentSkin, wallet, previewId = null;
 
+// A corrupt or truncated bt_skins value must not break the whole home screen.
+const readSkins = () => { try { const a = JSON.parse(localStorage.getItem('bt_skins')); return Array.isArray(a) && a.length ? a : ['red']; } catch (e) { return ['red']; } };
+
 function updateUI() {
     userBrains = parseInt(localStorage.getItem('bt_coins')) || 0;
     wallet = parseInt(localStorage.getItem('bt_wallet')) || 0;
-    unlocked = JSON.parse(localStorage.getItem('bt_skins')) || ['red'];
+    unlocked = readSkins();
     currentSkin = localStorage.getItem('bt_current_skin') || 'red';
 
     document.getElementById('brains').innerText = userBrains;
@@ -30,15 +33,20 @@ function updateUI() {
 function toggleShop() {
     const overlay = document.getElementById('shop-overlay');
     const open = overlay.style.display !== 'flex';
-    overlay.style.display = open ? 'flex' : 'none';
     previewId = null; applyTheme();                      // closing or opening always drops any preview
-    if (open) renderShop();
+    overlay.style.display = open ? 'flex' : 'none';
+    overlay.setAttribute('aria-hidden', open ? 'false' : 'true');
+    if (open) { overlay.setAttribute('role', 'dialog'); overlay.setAttribute('aria-modal', 'true'); overlay.tabIndex = -1; renderShop(); try { overlay.focus(); } catch (e) { /* ignore */ } }
 }
+document.addEventListener('keydown', e => {
+    const overlay = document.getElementById('shop-overlay');
+    if (e.key === 'Escape' && overlay && overlay.style.display === 'flex') toggleShop();
+});
 
 const swatch = s => s.anim ? 'linear-gradient(135deg, ' + s.anim.join(',') + ')' : s.hex;
 
 function renderShop() {
-    const own = JSON.parse(localStorage.getItem('bt_skins')) || ['red'];
+    const own = readSkins();
     const cur = localStorage.getItem('bt_current_skin') || 'red';
     wallet = parseInt(localStorage.getItem('bt_wallet')) || 0;
     const sw = document.getElementById('shop-wallet'); if (sw) sw.innerText = '🪙 ' + wallet + ' coins';
@@ -65,9 +73,13 @@ function renderShop() {
     if (eq) eq.onclick = () => { localStorage.setItem('bt_current_skin', id); previewId = null; applyTheme(); renderShop(); };
     if (ca) ca.onclick = () => { previewId = null; applyTheme(); renderShop(); };
     if (by) by.onclick = () => {
+        wallet = parseInt(localStorage.getItem('bt_wallet')) || 0;   // re-read: another tab may have spent coins since the last render
         if (wallet < s.cost) { alert('Not enough coins! You need ' + (s.cost - wallet) + ' more. Win levels and daily challenges to earn them.'); return; }
-        localStorage.setItem('bt_wallet', wallet - s.cost);
+        const target = wallet - s.cost;
+        localStorage.setItem('bt_wallet', target);
+        if ((parseInt(localStorage.getItem('bt_wallet')) || 0) !== target) { alert('That purchase could not be completed, so no coins were spent. Please try again.'); renderShop(); return; }
         own.push(id); localStorage.setItem('bt_skins', JSON.stringify(own));
+        if (!readSkins().includes(id)) { alert('The new skin could not be saved. Please try again.'); renderShop(); return; }
         localStorage.setItem('bt_current_skin', id);
         BT.confetti(); BT.checkAch();
         previewId = null; updateUI(); renderShop();
@@ -75,5 +87,6 @@ function renderShop() {
 }
 
 
-window.onload = updateUI;
-window.onfocus = updateUI;
+window.addEventListener('load', updateUI);
+window.addEventListener('focus', updateUI);
+

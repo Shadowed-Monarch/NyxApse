@@ -43,3 +43,4 @@ html.bt-min #game-container.ready { animation: none; }
 #game-container.good {
   background: linear-gradient(145deg, #1a5a8a, #3498db);
 }
+#game-container #msg { color: #fff; }

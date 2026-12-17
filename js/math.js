@@ -63,11 +63,13 @@ class MathGame {
         el.addEventListener('animationend', () => { if(this.isPlaying) { el.remove(); this.spawn(); } });
     }
     end(reason) {
+        if(!this.isPlaying) return;
         this.isPlaying = false;
         clearInterval(this.timer);
         if(this.active) this.active.el.remove();
         this.active = null;
         const btnContainer = document.getElementById('btn-container');
+        btnContainer.innerHTML = '';   // never stack a second end-screen on top of an old one
         const title = document.createElement('h1');
         title.style.fontSize = "2.2rem";
         btnContainer.appendChild(title);
@@ -85,7 +87,8 @@ class MathGame {
             nextBtn.onclick = () => { selectedLvl++; this.initMenu(); this.updateUI(); this.start(); };
             btnContainer.appendChild(nextBtn);
         } else {
-            title.innerText = "TIME OVER ! TOO LATE, YOU CAN'T DO THIS LEVEL 💀";
+            if (window.BT && BT.noteFail) BT.noteFail('math');
+            title.innerText = "TIME OVER";
             const retryBtn = document.createElement('button');
             retryBtn.className = 'game-btn';
             retryBtn.innerText = "PLAY AGAIN";

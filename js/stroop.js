@@ -67,13 +67,16 @@ class FocusGame {
     }
 
     end(reason) {
+        if(!this.isPlaying) return;
         this.isPlaying = false; 
         clearInterval(this.timer);
         if(this.active) this.active.el.remove();
+        this.active = null;
+        document.getElementById('game-container').querySelectorAll('.bubble').forEach(b => b.remove());
 
         const btnContainer = document.getElementById('btn-container');
         btnContainer.style.display = 'flex';
-        btnContainer.innerHTML = reason === "win" ? `<h1>LEVEL CLEAR!</h1>` : `<h1>TIME OVER! 💀</h1>`;
+        btnContainer.innerHTML = reason === "win" ? `<h1>LEVEL CLEAR!</h1>` : `<h1>TIME OVER</h1>`;
 
         if(reason === "win") {
             let reward = selectedLvl * 5;
@@ -86,7 +89,7 @@ class FocusGame {
 
             const nextBtn = document.createElement('button');
             nextBtn.className = 'game-btn'; nextBtn.innerText = "NEXT LEVEL";
-            nextBtn.onclick = () => { location.reload(); };
+            nextBtn.onclick = () => { selectedLvl++; this.updateUI(); this.start(); };
             btnContainer.appendChild(nextBtn);
         } else {
             if (window.BT && BT.noteFail) BT.noteFail('focus');

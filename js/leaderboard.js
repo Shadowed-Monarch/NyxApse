@@ -29,7 +29,7 @@
    try {
     if (s && s.refresh_token) {
      try { putS(await call('/auth/v1/token?grant_type=refresh_token', {refresh_token: s.refresh_token})); return getS(); }
-     catch (e) { if (!(e.status >= 400 && e.status < 500)) throw e; }          // a network problem keeps your identity; only a rejected token starts a new one
+     catch (e) { if (!(e.status === 400 || e.status === 401)) throw e; }   // a rate limit (429), 5xx or network problem keeps your identity; only a rejected token starts a new one
     }
     putS(await call('/auth/v1/signup', {data: {}, gotrue_meta_security: {}})); return getS();   // anonymous sign-in: no email, no password
    } finally { pending = null; }
@@ -79,7 +79,7 @@
    if (!(r && r.ok)) { LS.removeItem(CK); LS.removeItem('bt_cloud'); return {ok: false, error: (r && r.error) || 'network'}; }
    return {ok: true, code: cloud.code(), nick: profile().name};
   },
-  async disable() { let ok = true; try { const r = await rpc('cloud_delete', {}); ok = !!(r && r.ok); } catch (e) { ok = false; } LS.removeItem(CK); LS.removeItem('bt_cloud'); LS.removeItem('bt_cloud_h'); return {ok}; },
+  async disable() { let ok = false; try { const r = await rpc('cloud_delete', {}); ok = !!(r && r.ok); } catch (e) { ok = false; } if (ok) { LS.removeItem(CK); LS.removeItem('bt_cloud'); LS.removeItem('bt_cloud_h'); } return {ok}; },
   async restore(nick, code) {
    if (!configured()) return {ok: false, error: 'not_configured'};
    const c = digits(code); if (c.length !== 10) return {ok: false, error: 'wrong'};
@@ -90,7 +90,7 @@
    return {ok: true};   // the page reloads
   }
  };
- function cloudLoop() { cloud.sync().catch(() => {}); setTimeout(cloudLoop, 45000); }
+ function cloudLoop() { if (!document.hidden) cloud.sync().catch(() => {}); setTimeout(cloudLoop, 45000); }   // no base64 snapshotting of the save while the tab is hidden
  // ----- division names and badges (shared by the board and the profiles) -----
  const TIERS = [['Bronze', '🥉', '#cd7f32'], ['Silver', '🥈', '#c0c0c0'], ['Gold', '🥇', '#ffd700'], ['Platinum', '💠', '#7fe5e0'], ['Diamond', '💎', '#6ec6ff'], ['Master', '🔮', '#c77dff'], ['Legend', '🔥', '#ff7a18']];
  const tierOf = d => Math.min(6, Math.floor(d / 3));
@@ -106,8 +106,8 @@
   return '<svg class="shield' + (t === 6 ? ' legend' : '') + '" width="' + size + '" height="' + Math.round(size * 1.1) + '" viewBox="0 0 40 44" aria-hidden="true" style="vertical-align:middle"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + col + '"/><stop offset="1" stop-color="' + col + '" stop-opacity=".55"/></linearGradient></defs><path d="' + SHAPES[t] + '" fill="url(#' + id + ')" stroke="#fff" stroke-opacity=".7" stroke-width="1.6" stroke-linejoin="round"/>' + p + '</svg>';
  }
  const sup = n => String(n).replace(/\d/g, c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[c]);
- const badge = (t, cnt) => shield(t * 3, 20, true) + (cnt >= 2 ? '<span class="sup">' + sup(cnt) + '</span>' : '');   // 🥇² = finished 2 seasons in Gold
- async function deleteMe() { try { const r = await rpc('delete_me', {}); LS.removeItem(SENT); LS.removeItem('bt_lb_tier'); LS.removeItem('bt_lb_me'); if (cloud.on()) cloud.disable(); return r; } catch (e) { return {ok: false, error: 'network'}; } }
+ const badge = (t, cnt) => { t = Number(t) || 0; cnt = Number(cnt) || 0; return shield(t * 3, 20, true) + (cnt >= 2 ? '<span class="sup">' + sup(cnt) + '</span>' : ''); };   // 🥇² = finished 2 seasons in Gold
+ async function deleteMe() { try { const r = await rpc('delete_me', {}); LS.removeItem(SENT); LS.removeItem('bt_lb_tier'); LS.removeItem('bt_lb_me'); LS.removeItem('bt_lb_claimed'); LS.removeItem(CK); LS.removeItem('bt_cloud'); LS.removeItem('bt_cloud_h'); return r; } catch (e) { return {ok: false, error: 'network'}; } }
 
  // ----- sending wins: only entries not sent before, a few seconds after a win, quietly retried later -----
  const ledger = () => { try { return JSON.parse(LS.getItem('bt_ledger')) || []; } catch (e) { return []; } };
@@ -126,7 +126,9 @@
  }
  function queue() { clearTimeout(timer); timer = setTimeout(submitNow, 4000); }
 
- window.LB = {build: '1.0.0', configured, enabled, join, board, deleteMe, queueSubmit: queue, submitNow, me, profileOf, report, claim, TIERS, tierOf, divName, badge, shield, cloud};
+ window.LB = {build: '1.0.0', configured, enabled, join, board, deleteMe, queueSubmit: queue, submitNow, rpc, me, profileOf, report, claim, TIERS, tierOf, divName, badge, shield, cloud};
  document.addEventListener('DOMContentLoaded', () => { if (enabled()) { queue(); setTimeout(() => { claim(); me(); }, 2500); }
-  if (cloud.on()) setTimeout(cloudLoop, 4000); });   // sends anything that was waiting
+  if (cloud.on()) setTimeout(cloudLoop, 4000);   // sends anything that was waiting
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && cloud.on()) cloud.sync().catch(() => {}); });   // catch up when the player returns
+ });
 })();

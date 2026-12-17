@@ -6,6 +6,8 @@ class MemoryGame {
         this.isPlaying = false;
         this.sequence = [];
         this.userClicks = 0;
+        this.round = 0;
+        this.blocks = [];
         this.updateUI();
     }
     updateUI() {
@@ -28,25 +30,27 @@ class MemoryGame {
         container.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
         let totalBlocks = gridSize * gridSize;
         let blocksToRemember = Math.min(3 + Math.floor(selectedLvl / 2), Math.floor(totalBlocks / 3));
+        this.blocks = [];
         for (let i = 0; i < totalBlocks; i++) {
             const block = document.createElement('div');
             block.className = 'block';
             block.dataset.id = i;
             container.appendChild(block);
+            this.blocks.push(block);   // cached, so children[0] being the title can never shift the indices
         }
         const allIndices = Array.from({length: totalBlocks}, (_, i) => i);
         this.sequence = allIndices.sort(() => 0.5 - Math.random()).slice(0, blocksToRemember);
-        setTimeout(() => {
-            this.sequence.forEach(id => {
-                container.children[id + 1].classList.add('glow');
-            });
-            setTimeout(() => {
-                this.sequence.forEach(id => {
-                    container.children[id + 1].classList.remove('glow');
-                });
+        const round = ++this.round;
+        // BT.after pauses with the game, so a pause can't reveal (or hide) the pattern behind the overlay.
+        BT.after(500, () => {
+            if (round !== this.round || !this.isPlaying) return;
+            this.sequence.forEach(id => this.blocks[id].classList.add('glow'));
+            BT.after(Math.max(800, 2000 + this.sequence.length * 150 + BT.off('memory') * 1000), () => {
+                if (round !== this.round || !this.isPlaying) return;
+                this.sequence.forEach(id => this.blocks[id].classList.remove('glow'));
                 this.enableUserClicks();
-            }, Math.max(800, 2000 + this.sequence.length * 150 + BT.off('memory') * 1000));
-        }, 500);
+            });
+        });
     }
     enableUserClicks() {
         const blocks = document.querySelectorAll('.block');
@@ -71,7 +75,7 @@ class MemoryGame {
     }
     end(result) {
         this.isPlaying = false;
-        const title = document.getElementById('m-title');
+        this.round++;   // invalidates any reveal step still waiting
         const btnContainer = document.getElementById('btn-container');
         btnContainer.innerHTML = `<h1 id="m-title" style="font-size:1.8rem;"></h1>`;
         const newTitle = btnContainer.querySelector('#m-title');
@@ -89,7 +93,8 @@ class MemoryGame {
             nextBtn.onclick = () => { selectedLvl++; this.updateUI(); this.start(); };
             btnContainer.appendChild(nextBtn);
         } else {
-            newTitle.innerText = "YOU CAN'T DO THIS LEVEL 💀";
+            if (window.BT && BT.noteFail) BT.noteFail('memory');
+            newTitle.innerText = "NOT QUITE — GO AGAIN";
             const retryBtn = document.createElement('button');
             retryBtn.className = 'game-btn';
             retryBtn.innerText = "PLAY AGAIN";

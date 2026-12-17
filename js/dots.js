@@ -60,8 +60,6 @@ class DotGame {
             dotsList.push({ x, y });
             dot.style.left = x + "px";
             dot.style.top = y + "px";
-            let fadeSpeed = Math.max(0.5, 3 - (selectedLvl * 0.1));
-            dot.style.transition = `opacity ${fadeSpeed}s`;
             const handleTouch = (e) => {
                 if(e) e.preventDefault();
                 if(!this.isPlaying) return;
@@ -76,8 +74,7 @@ class DotGame {
                     this.end("wrong");
                 }
             };
-            dot.ontouchstart = handleTouch;
-            dot.onmousedown = handleTouch;
+            dot.onpointerdown = handleTouch;
             container.appendChild(dot);
         }
     }
@@ -101,13 +98,13 @@ class DotGame {
             nextBtn.className = 'game-btn';
             nextBtn.innerText = "NEXT LEVEL";
             nextBtn.style.marginTop = "20px";
-            nextBtn.onclick = () => { selectedLvl++; this.initMenu(); this.updateUI(); this.start(); };
+            nextBtn.onclick = () => { selectedLvl++; this.updateUI(); this.start(); };
             btnContainer.appendChild(nextBtn);
         } else {
             if(reason === "time") {
-                title.innerText = "TIME OVER ! TOO LATE, YOU CAN'T DO THIS LEVEL 💀";
+                title.innerText = "TIME OVER";
             } else {
-                title.innerText = "YOU CAN'T DO THIS LEVEL 💀";
+                title.innerText = "MISSED A DOT";
             }
             const retryBtn = document.createElement('button');
             retryBtn.className = 'game-btn';

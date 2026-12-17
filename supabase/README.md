@@ -6,6 +6,9 @@ The game works without any of this. Do these steps only when you want online lea
 2. **Allow anonymous players:** Authentication -> Sign In / Providers -> turn ON **Allow anonymous sign-ins**.
 3. **Create the database:** SQL Editor -> New query -> paste all of `supabase/schema.sql` -> **Run**.
    If you see an error, copy it and ask for help; the script can be run again safely.
+   Then paste all of `supabase/friends.sql` into a new query and **Run** it. It adds Friend Challenges (friends,
+   presence, rooms, invites and preset chat) on top of the leaderboard and is also safe to run again.
+   Run `schema.sql` first, then `friends.sql`, whenever you upgrade.
 4. **Add your project to the game:** Project Settings -> API. Copy the **Project URL** and the **anon public key**
    into `js/config.js`. Both are public by design.
    **Never** put the `service_role` key or your database password in any file in this repo.
@@ -32,6 +35,42 @@ The first call after that puts everyone in Bronze 3, in groups of up to 30.
 ## Cloud save
 Optional (off by default, 16+). Tables `cloud_saves` and `cloud_fails`, and functions `cloud_save`, `cloud_restore` and `cloud_delete`. A save is found with nickname + 10-digit code (only a hash is stored). Five wrong guesses lock that nickname for an hour. Restoring also moves the player's leaderboard identity to the new phone. Saves unused for 400 days are deleted by the keep-alive `ping`.
 To see saves: `select nick_key, updated_at, length(blob) from public.cloud_saves order by updated_at desc;`
+
+## Friend Challenges (`friends.sql`)
+Online-only and optional. Requires the leaderboard to be on (anonymous sign-in) and is 16+ like the board.
+Run `friends.sql` after `schema.sql`. It adds:
+- `players.friend_code` (short code to share) and `players.last_seen` (presence).
+- `friend_req` (pending requests), `friends` (accepted, stored once per pair), `rooms`, `room_players`, `room_invites`, `room_chat`.
+- Functions: `social_state`, `friend_add`, `friend_respond`, `friend_remove`, `list_rooms`, `create_room`, `join_room`,
+  `leave_room`, `set_ready`, `start_room`, `room_state`, `room_finish`, `send_chat`, `invite_friend`.
+Like the rest of the database, RLS is on with no policies: everything goes through these functions.
+
+Rules the server enforces:
+- **Divisions:** a room keeps its highest and lowest player at most one ladder step apart (Bronze 2 + Bronze 1 OK,
+  Bronze 2 + Bronze 3 OK, Bronze 1 + Bronze 3 NOT OK). This applies to friends and public rooms alike.
+- **Modes:** free-for-all (2–10 players) or teams (1v1 / 2v2 / 3v3). A free-for-all needs at least 2 players to start;
+  a team room needs every slot full.
+- **Match:** single level, chosen by the host, any game. Fastest clean clear wins. The match window is 5 minutes.
+  Leaving a live match counts as a forfeit. A player's best submitted time is kept.
+- **Chat:** preset messages and emoji only (no free text).
+- **Rewards:** paid through the existing `rewards` table (`ref = 'c:' || room_id`) and claimed by the app after the result
+  screen. Challenge matches do **not** grant solo BP, level unlocks or solo coins.
+- **Presence:** a player counts as online if seen in the last 90 seconds. Old lobbies are swept by the functions.
+
+Cleaning up test rooms/players (run in the SQL Editor):
+```sql
+-- close every room and drop its members/invites/chat
+update public.rooms set status = 'cancelled' where status in ('lobby','live');
+delete from public.room_players;
+delete from public.room_invites;
+delete from public.room_chat;
+-- undo test friendships/requests if needed
+delete from public.friends;
+delete from public.friend_req;
+-- remove a specific test player (and their rows)
+-- delete from public.players where lower(nickname) = lower('TestPilot');
+```
+To see rooms: `select id, game, level, mode, status, is_public, created_at from public.rooms order by created_at desc;`
 
 ## How it stays honest
 - Nobody can read or write the tables directly. Every action goes through a function that checks the rules.

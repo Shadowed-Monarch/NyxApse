@@ -14,11 +14,17 @@ GAMES
 - Reaction: wait for green, then tap as fast as you can
 - Simon: repeat the growing color sequence
 - Anagram: unscramble letters into real words
+- Typing Sprint: type words before time runs out
+- Number Sort: tap numbers from smallest to largest
+- Color Rush: tap the pad that matches the color name
+- Word Chain: link words by last letter to first letter
+- Image Match: find all the matching image pairs
+- Pattern Recall: repeat the tile pattern you saw
 
 FEATURES
 - Endless levels that get harder as you improve, with 16 Brain Power ranks from Student to Nyxborn
 - Coins to spend on 32 skins, including animated ones
-- Daily challenge (2 or 3 games a day), streak calendar and 30 badges
+- Daily challenge (2 or 3 games a day), streak calendar and 37 badges
 - 50 drawn profile icons (dragons, ghosts and more), plus emoji avatars
 - Settings for sound (brown, pink or white noise), looks (including a flat, fast Minimal style, a black and white switch and a colorblind-friendly mode)
 - Smooth menu and page-slide animations (off in Minimal style and with reduced motion)

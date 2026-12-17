@@ -18,6 +18,7 @@ class ReactGame {
     this.waiting = false;
     this.greenAt = 0;
     this.timer = null;
+    this.run = 0; this.timers = [];
     this.updateUI();
     const box = document.getElementById('game-container');
     box.onpointerdown = e => { e.preventDefault(); this.tap(); };
@@ -38,6 +39,7 @@ class ReactGame {
     const bc = document.getElementById('btn-container');
     bc.style.display = 'none'; bc.innerHTML = '';
     this.p = reactParams(selectedLvl);
+    this.run++; BT.clearAfter(this.timers); this.timers = [];
     this.times = [];
     this.isPlaying = true;
     this.solved = 0;
@@ -53,18 +55,19 @@ class ReactGame {
     this.waiting = true;
     this.greenAt = 0;
     clearTimeout(this.timer);
+    const run = this.run;
     const wait = this.p.minWait + Math.random() * (this.p.maxWait - this.p.minWait);
-    this.timer = setTimeout(() => {
-      if (!this.isPlaying) return;
+    this.timers.push(BT.after(wait, () => {
+      if (!this.isPlaying || run !== this.run) return;   // BT.after already waits out pauses and hidden tabs
       this.waiting = false;
       this.greenAt = performance.now();
       this.setState('go', 'TAP!');
-    }, wait);
+    }));
   }
   tap() {
     if (!this.isPlaying) return;
     if (this.waiting) {
-      clearTimeout(this.timer);
+      BT.clearAfter(this.timers); this.timers = [];
       this.strike('TOO EARLY!');
       return;
     }
@@ -100,6 +103,7 @@ class ReactGame {
   end(reason) {
     if (!this.isPlaying) return;
     this.isPlaying = false;
+    this.run++; BT.clearAfter(this.timers); this.timers = [];
     clearTimeout(this.timer);
     const bc = document.getElementById('btn-container');
     bc.innerHTML = ''; bc.style.display = 'flex';

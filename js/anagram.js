@@ -25,12 +25,16 @@ function anagramParams(L) {
 
 function shuffle(s) {
     const a = s.split('');
-    for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
+    for (let tries = 0; tries < 8; tries++) {
+        for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+        }
+        const out = a.join('');
+        if (out !== s) return out;
     }
-    const out = a.join('');
-    return out === s ? shuffle(s) : out; // avoid identical
+    if (a.length > 1) { const t = a[0]; a[0] = a[1]; a[1] = t; }   // all letters identical: no other arrangement exists
+    return a.join('');
 }
 
 class AnagramGame {
@@ -61,6 +65,7 @@ class AnagramGame {
         this.solved = 0;
         this.used.clear();
         this.isPlaying = true;
+        this.locked = false;
         this.time = this.p.time;
         document.getElementById('count').innerText = '0';
         document.getElementById('time').innerText = this.time;
@@ -124,6 +129,8 @@ class AnagramGame {
         this.nextWord();
     }
     check() {
+        if (this.answer.length !== this.word.length) return;   // Enter on a half-typed guess is not a wrong answer
+        if (this.locked) return;                               // ignore repeated Enter while the "wrong" shake is showing
         const guess = this.answer.join('');
         if (guess === this.word || this.alts.includes(guess)) {
             this.solved++;
@@ -136,6 +143,7 @@ class AnagramGame {
             if (this.solved >= this.p.goal) this.end('win');
             else this.nextWord();
         } else {
+            this.locked = true;
             document.getElementById('answer').classList.add('wrong');
             const gc = document.getElementById('game-container');
             gc.classList.add('nx-shake');
@@ -143,6 +151,7 @@ class AnagramGame {
                 document.getElementById('answer').classList.remove('wrong');
                 gc.classList.remove('nx-shake');
                 this.clearAns();
+                this.locked = false;
             }, 400);
             this.time = Math.max(0, this.time - 2);
             document.getElementById('time').innerText = this.time;

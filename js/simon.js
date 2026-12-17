@@ -2,9 +2,11 @@
 let selectedLvl = parseInt(localStorage.getItem('bt_unlocked_simon')) || 1;
 
 function simonParams(L) {
-    const len = Math.min(16, 3 + Math.floor(L / 3));
-    const on = Math.max(280, 520 - L * 6);
-    const gap = Math.max(120, 220 - L * 3);
+    const bump = (window.BT && BT.adapt) ? BT.adapt('simon') : 0;   // same easing as Sequence
+    const L2 = Math.max(1, L + bump);
+    const len = Math.min(16, 3 + Math.floor(L2 / 3));
+    const on = Math.max(280, 520 - L2 * 6);
+    const gap = Math.max(120, 220 - L2 * 3);
     return { len, on, gap };
 }
 
@@ -15,6 +17,7 @@ class SimonGame {
         this.phase = 'idle';
         this.seq = [];
         this.pos = 0;
+        this.run = 0; this.timers = [];
         this.pads = [...document.querySelectorAll('.pad')];
         this.pads.forEach(p => {
             p.onpointerdown = e => { e.preventDefault(); this.tap(+p.dataset.i); };
@@ -30,18 +33,23 @@ class SimonGame {
     light(i, on) {
         this.pads.forEach((p, k) => p.classList.toggle('lit', on && k === i));
     }
+    wait(ms) {   // one playback step; BT.after pauses with the game instead of flashing behind the overlay
+        return new Promise(res => { this.timers.push(BT.after(ms, res)); });
+    }
     async playSeq() {
+        const run = ++this.run;
         this.phase = 'show';
         this.status('Watch…');
+        document.getElementById('prog').textContent = '0 / ' + this.seq.length;
         document.getElementById('pads').classList.add('locked');
         const { on, gap } = this.p;
         for (let i = 0; i < this.seq.length; i++) {
-            if (!this.isPlaying) return;
-            await new Promise(r => setTimeout(r, gap));
+            await this.wait(gap); if (run !== this.run || !this.isPlaying) return;
             this.light(this.seq[i], true);
-            await new Promise(r => setTimeout(r, on));
+            await this.wait(on); if (run !== this.run || !this.isPlaying) return;
             this.light(this.seq[i], false);
         }
+        if (run !== this.run || !this.isPlaying) return;
         this.phase = 'input';
         this.pos = 0;
         document.getElementById('pads').classList.remove('locked');
@@ -78,6 +86,7 @@ class SimonGame {
     end(reason) {
         this.isPlaying = false;
         this.phase = 'idle';
+        this.run++;          // any pending playback step now stops
         this.light(-1, false);
         const bc = document.getElementById('btn-container');
         bc.innerHTML = ''; bc.style.display = 'flex';

@@ -69,7 +69,7 @@ Read F-Droid's current guide first: f-droid.org/docs (Submitting to F-Droid, and
 1. Run `python3 tools/set_version.py <versionName> <versionCode>`. It also updates `fdroid/*.yml` and warns if a page, script or stylesheet is missing from `sw.js` (the offline list).
 2. Edit `fastlane/metadata/android/en-US/changelogs/<versionCode>.txt` (max 500 bytes).
 3. If you changed the blocked-words lists or the icons, run `python3 tools/gen_namefilter.py` and `python3 tools/gen_avatars.py`, then `node tools/test_namefilter.js`.
-3b. Check `full_description.txt` still matches the games and features (game count, skins, badges).
+3b. Check `full_description.txt` still matches the games and features (game count, skins, badges, quick-match rules).
 4. Re-take the 4 phone screenshots in `fastlane/.../images/phoneScreenshots/` when the look or the games change.
 5. If `supabase/schema.sql` changed, run it again in the Supabase SQL Editor before the release goes out.
 6. Run the tests, push, wait for the **Build Android APK** workflow to go green, and install the APK on a phone.

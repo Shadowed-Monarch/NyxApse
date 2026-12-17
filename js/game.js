@@ -6,22 +6,22 @@ const BT_RANKS = [
 {name:'Titan',min:100000,icon:'🗿'},{name:'Celestial',min:200000,icon:'☄️'},{name:'Eternal',min:400000,icon:'♾️'},
 {name:'Mythic',min:800000,icon:'🐉'},{name:'Transcendent',min:1500000,icon:'🌠'},{name:'Cosmic',min:3000000,icon:'🪐'},
 {name:'Infinite',min:6000000,icon:'💫'},{name:'Nyxborn',min:12000000,icon:'🌑'}];
-const BT_GAMES = {grammar:'Grammar',math:'Math',dots:'Dots',memory:'Memory',focus:'Focus',aim:'Aim',reflex:'Reflex',odd:'Odd One Out',nback:'N-Back',seq:'Sequence',react:'Reaction',simon:'Simon',anagram:'Anagram'};
+const BT_GAMES = {grammar:'Grammar',math:'Math',dots:'Dots',memory:'Memory',focus:'Focus',aim:'Aim',reflex:'Reflex',odd:'Odd One Out',nback:'N-Back',seq:'Sequence',react:'Reaction',simon:'Simon',anagram:'Anagram',typing:'Typing Sprint',sort:'Number Sort',color:'Color Rush',chain:'Word Chain',image:'Image Match',recall:'Pattern Recall'};
 const BT = {}; window.BT = BT;   // const globals are not on window by themselves
 (function () {
  const LS = localStorage, rawSet = Storage.prototype.setItem, si = window.setInterval;
  const num = k => parseInt(LS.getItem(k)) || 0;
- const PAGES = {'grammar.html':'grammar','math.html':'math','dots.html':'dots','memory.html':'memory','stroop.html':'focus','aim.html':'aim','avoid.html':'reflex','oddout.html':'odd','nback.html':'nback','sequence.html':'seq','react.html':'react','simon.html':'simon','anagram.html':'anagram'};
- const FILES = {grammar:'grammar.html',math:'math.html',dots:'dots.html',memory:'memory.html',focus:'stroop.html',aim:'aim.html',reflex:'avoid.html',odd:'oddout.html',nback:'nback.html',seq:'sequence.html',react:'react.html',simon:'simon.html',anagram:'anagram.html'};
+  const PAGES = {'grammar.html':'grammar','math.html':'math','dots.html':'dots','memory.html':'memory','stroop.html':'focus','aim.html':'aim','avoid.html':'reflex','oddout.html':'odd','nback.html':'nback','sequence.html':'seq','react.html':'react','simon.html':'simon','anagram.html':'anagram','typing.html':'typing','sort.html':'sort','color.html':'color','chain.html':'chain','image.html':'image','recall.html':'recall'};
+  const FILES = {grammar:'grammar.html',math:'math.html',dots:'dots.html',memory:'memory.html',focus:'stroop.html',aim:'aim.html',reflex:'avoid.html',odd:'oddout.html',nback:'nback.html',seq:'sequence.html',react:'react.html',simon:'simon.html',anagram:'anagram.html',typing:'typing.html',sort:'sort.html',color:'color.html',chain:'chain.html',image:'image.html',recall:'recall.html'};
  const KEY = PAGES[location.pathname.split('/').pop()];
  BT.daily = () => {   // 2–3 games, same for everyone on a given day. Prefer cognitive variety.
   let h = 0; for (const ch of BT.today()) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   // Domain buckets for better brain-training balance
   const domains = {
-    speed: ['react','aim','focus','math'],
-    memory: ['memory','nback','seq','simon'],
-    attention: ['dots','odd','reflex','anagram'],
-    language: ['grammar','anagram','focus']
+    speed: ['react','aim','focus','math','typing','sort','color'],
+    memory: ['memory','nback','seq','simon','image','recall'],
+    attention: ['dots','odd','reflex','anagram','color','sort'],
+    language: ['grammar','anagram','focus','typing','chain']
   };
   const pool = Object.keys(BT_GAMES);
   const n = 2 + ((h >>> 3) % 2); // 2 or 3
@@ -52,6 +52,12 @@ const BT = {}; window.BT = BT;   // const globals are not on window by themselve
   return {list, need: n, theme};
  };
  BT.FILES = FILES;
+ BT.surprise = () => {
+  const list = Object.keys(FILES);
+  const pick = list[Math.floor(Math.random() * list.length)];
+  if (window.NX && NX.navigate) NX.navigate(FILES[pick]); else location.href = FILES[pick];
+ };
+ BT.KEY = KEY;   // lets other scripts (social.js) tell which game this page is
  BT.dailyState = () => {   // what the Daily challenge button and popup show
   const k = BT.daily(), t = BT.today(); let pr; try { pr = JSON.parse(LS.getItem('bt_daily_prog')) || {}; } catch (e) { pr = {}; }
   const dn = pr.d === t && Array.isArray(pr.done) ? pr.done.filter(x => k.list.includes(x)) : [];
@@ -78,10 +84,10 @@ const BT = {}; window.BT = BT;   // const globals are not on window by themselve
   if (document.body) { toast(tamperMsg); tamperMsg = ''; }
  }
  // ---------- Earnings ledger: every reward is a chained log entry, and your totals must match the log ----------
- const LEDGER_MAX = 200, GKEYS = ['grammar', 'math', 'dots', 'memory', 'focus', 'aim', 'reflex', 'odd', 'nback', 'seq', 'react', 'simon', 'anagram'];
+  const LEDGER_MAX = 200, GKEYS = ['grammar','math','dots','memory','focus','aim','reflex','odd','nback','seq','react','simon','anagram','typing','sort','color','chain','image','recall'];
  BT.SKINS = Object.fromEntries(BT_SKIN_LIST.map(s => [s.id, s.cost]));   // prices (earned skins can never be bought)
- BT.BONUS = {grammar: 10, math: 10, dots: 14, focus: 10, aim: 20, odd: 10, anagram: 20, reflex: 0};   // most extra seconds a round can legitimately earn
- BT.MIN_S = {grammar: 8, math: 5, dots: 1.5, memory: 2.5, focus: 4, aim: 3, odd: 3, nback: 25, seq: 3, react: 3, simon: 2, anagram: 4};   // fastest believable clear, in seconds
+  BT.BONUS = {grammar: 10, math: 10, dots: 14, focus: 10, aim: 20, odd: 10, anagram: 20, reflex: 0, typing: 0, sort: 0, color: 8, chain: 8, image: 0, recall: 0};   // most extra seconds a round can legitimately earn
+  BT.MIN_S = {grammar: 8, math: 5, dots: 1.5, memory: 2.5, focus: 4, aim: 3, odd: 3, nback: 25, seq: 3, react: 3, simon: 2, anagram: 4, typing: 10, sort: 2, color: 4, chain: 5, image: 4, recall: 3};   // fastest believable clear, in seconds
  const lget = () => { try { return JSON.parse(LS.getItem('bt_ledger')) || []; } catch (e) { return []; } };
  const lbase = () => { try { return JSON.parse(LS.getItem('bt_lbase')); } catch (e) { return null; } };
  const lh = (prev, body) => hash(SALT + 'L' + prev + JSON.stringify(body));
@@ -103,6 +109,7 @@ const BT = {}; window.BT = BT;   // const globals are not on window by themselve
  document.addEventListener('keydown', e => {   // Space or P pauses / resumes any running game
   if ((e.code === 'Space' || e.code === 'KeyP') && !e.repeat && typeof game !== 'undefined' && game.isPlaying) {
    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+   if (document.querySelector('.bt-modal,.bt-help')) return;   // Settings / Leaderboard / help are open: don't resume underneath them
    e.preventDefault(); pause(!BT.paused);
   }
  });
@@ -126,7 +133,9 @@ const BT = {}; window.BT = BT;   // const globals are not on window by themselve
   noSign = false; sign();
   if (flagged) { tamperMsg = '⚠️ Some numbers did not match your play history, so they were set back.'; if (document.body) { toast(tamperMsg); tamperMsg = ''; } }
  }
- function verify() { verifySig(); checkLedger(); }
+ // Only reconcile the ledger when no round is being committed. Games write bt_unlocked_* before bt_coins,
+ // so checking mid-win used to flag a real level-up as tampering and roll the reward back.
+ function verify() { verifySig(); if (!BT.ctx) checkLedger(); }
  verify();
  BT.TIMERS = {math: {base: 30, min: -10, max: 20}, dots: {base: 9, min: -3, max: 10}, memory: {base: 3, min: -1, max: 3}, focus: {base: 30, min: -10, max: 20}, aim: {base: 25, min: -10, max: 20}, reflex: {base: 20, min: -10, max: 20, inverse: true}, odd: {base: 30, min: -10, max: 20}};
  BT.off = () => 0;   // game timers are no longer adjustable (old saved timer settings are ignored)
@@ -135,10 +144,10 @@ const BT = {}; window.BT = BT;   // const globals are not on window by themselve
  BT.reward = l => l <= 30 ? l * 5 : 150 + Math.floor(Math.sqrt(l - 30)) * 5;
  // Cognitive domains, adaptive difficulty, weekly practice (v1.0.0 training layer)
  BT.DOMAINS = {
-  speed: {name:'Speed', icon:'⚡', games:['react','aim','math','reflex']},
-  memory: {name:'Memory', icon:'🧠', games:['memory','nback','seq','simon']},
-  attention: {name:'Attention', icon:'👁', games:['focus','dots','odd']},
-  verbal: {name:'Language', icon:'🔤', games:['grammar','anagram']}
+  speed: {name:'Speed', icon:'⚡', games:['react','aim','math','reflex','typing','sort','color']},
+  memory: {name:'Memory', icon:'🧠', games:['memory','nback','seq','simon','image','recall']},
+  attention: {name:'Attention', icon:'👁️', games:['focus','dots','odd','color']},
+  verbal: {name:'Language', icon:'📝', games:['grammar','anagram','typing','chain']}
  };
  BT.domainOf = g => Object.keys(BT.DOMAINS).find(d => BT.DOMAINS[d].games.includes(g)) || 'speed';
  const readJSON = (k, fb) => { try { const o = JSON.parse(LS.getItem(k)); return o && typeof o === 'object' ? o : fb; } catch (e) { return fb; } };
@@ -197,6 +206,24 @@ const BT = {}; window.BT = BT;   // const globals are not on window by themselve
  BT.sync = () => document.documentElement.classList.toggle('bt-paused', document.hidden || !!BT.paused);
  document.addEventListener('visibilitychange', BT.sync);
 
+ // One-shot delay that pauses with the game. Plain setTimeout keeps running behind the PAUSED overlay
+ // (and while the tab is hidden), so games that need a delayed step should use BT.after instead.
+ const afters = new Map(); let afterId = 0;
+ BT.after = (ms, fn) => {
+  const tok = ++afterId; let left = Math.max(0, ms);
+  const tick = () => {
+   if (!afters.has(tok)) return;                                   // cancelled
+   if (document.hidden || BT.paused) { afters.set(tok, si(tick, 60)); return; }
+   left -= 60;
+   if (left <= 0) { afters.delete(tok); fn(); return; }
+   afters.set(tok, si(tick, Math.min(60, left)));
+  };
+  afters.set(tok, si(tick, Math.min(60, left)));
+  return tok;
+ };
+ BT.clearAfter = (...toks) => toks.flat().forEach(t => { const id = afters.get(t); if (id != null) { clearInterval(id); afters.delete(t); } });
+ BT.clearAllAfter = () => { afters.forEach(id => clearInterval(id)); afters.clear(); };
+
  // Time trained (the streak now counts days with a win)
  si(() => { if (!document.hidden) BT.raw('bt_time_s', num('bt_time_s') + 5); }, 5000);
 
@@ -226,6 +253,7 @@ const BT = {}; window.BT = BT;   // const globals are not on window by themselve
  // Any increase of bt_coins = a win: sound, stats, daily bonus, rank-up
  let busy = false;
  BT.ctx = null;
+ BT.chl = null;   // set on a game page when a Friend Challenge is running (see social.js)
  const reject = why => { BT.blocked = (BT.blocked || 0) + 1; if (document.body) toast('⚠️ That change was not earned in a game, so it was undone.' + (why ? ' (' + why + ')' : '')); };
  function onWin(ctx) {
   if (ctx.lvl > (num('bt_unlocked_' + KEY) || 1)) { reject('level ' + ctx.lvl + ' is not unlocked'); setTimeout(() => location.reload(), 2500); return; }   // you can't win a level you haven't reached; the page reloads so the shown level matches the save
@@ -273,6 +301,7 @@ const BT = {}; window.BT = BT;   // const globals are not on window by themselve
  }
  Storage.prototype.setItem = function (k, v) {
   if (this !== LS || !PROT(k)) return rawSet.call(this, k, v);          // settings, profile and so on are stored normally
+  if (BT.chl) return;                                                    // Friend Challenge: no solo progress, no solo coins
   verify();                                                              // undo any outside edit first
   const ctx = BT.ctx;
   if (k === 'bt_coins') { if (ctx && ctx.win && !busy) onWin(ctx); else reject(ctx ? ctx.why : 'no game running'); return; }
@@ -334,8 +363,15 @@ const BT = {}; window.BT = BT;   // const globals are not on window by themselve
   {id:'lbs',icon:'🥈',name:'Silver Climber',test:() => Number(LS.getItem('bt_lb_tier') || -1) >= 1},
   {id:'lbg',icon:'🥇',name:'Gold Climber',test:() => Number(LS.getItem('bt_lb_tier') || -1) >= 2},
   {id:'lbd',icon:'💎',name:'Diamond Climber',test:() => Number(LS.getItem('bt_lb_tier') || -1) >= 4},
-  {id:'gr10',icon:'📝',name:'Grammar Pro (Level 10)',test:() => num('bt_unlocked_grammar') >= 10}
- ];
+   {id:'gr10',icon:'🎯',name:'Grammar Pro (Level 10)',test:() => num('bt_unlocked_grammar') >= 10},
+   {id:'ty10',icon:'⌨️',name:'Fast Fingers (Typing Sprint 10)',test:() => num('bt_unlocked_typing') >= 10},
+   {id:'so10',icon:'🔢',name:'Number Sorter (Level 10)',test:() => num('bt_unlocked_sort') >= 10},
+   {id:'co10',icon:'🎨',name:'Color Sprinter (Level 10)',test:() => num('bt_unlocked_color') >= 10},
+   {id:'ch10',icon:'🔗',name:'Word Linker (Level 10)',test:() => num('bt_unlocked_chain') >= 10},
+   {id:'im10',icon:'🖼️',name:'Image Master (Level 10)',test:() => num('bt_unlocked_image') >= 10},
+   {id:'re10',icon:'🧩',name:'Pattern Keeper (Level 10)',test:() => num('bt_unlocked_recall') >= 10},
+   {id:'newall',icon:'🌟',name:'New Wave (all 6 new games)',test:() => ['typing','sort','color','chain','image','recall'].every(k => (num('bt_unlocked_' + k) || 1) >= 2)}
+  ];
  function grantSkins() {   // earned skins appear on their own once you qualify
   let own; try { own = JSON.parse(LS.getItem('bt_skins')) || ['red']; } catch (e) { own = ['red']; }
   const got = BT_SKIN_LIST.filter(s => s.cond && !own.includes(s.id) && ((s.cond === 'lvl100' && GKEYS.some(k => (num('bt_unlocked_' + k) || 1) >= 100)) || (s.cond === 'streak30' && Math.max(num('bt_best_streak'), BT.streak()) >= 30) || (/^tier\d$/.test(s.cond) && Number(LS.getItem('bt_lb_tier') || -1) >= Number(s.cond.slice(4)))));
@@ -363,8 +399,14 @@ const BT = {}; window.BT = BT;   // const globals are not on window by themselve
   seq:'Watch the squares light up one after another. Then <b>tap the same squares in the same order</b>. The sequence gets longer as you level up. One wrong tap fails the level.',
   react:'Wait for the screen to turn green, then tap as fast as you can. Complete several successful trials to clear the level. Too early (red) is a fail for that trial. Average reaction time improves your score feel; higher levels require faster reactions.',
   simon:'Watch the colored pads light up in sequence, then repeat the pattern by tapping them in the same order. The sequence grows longer each round. One mistake fails the level.',
-  anagram:'Unscramble the letters to form a valid English word. Tap letters to build your answer, or use the keyboard. Solve the required number of words before time runs out. Harder levels use longer words.'
- };
+  anagram:'Unscramble the letters to form a valid English word. Tap letters to build your answer, or use the keyboard. Solve the required number of words before time runs out. Harder levels use longer words.',
+   typing:'Type the word shown on screen exactly. Clear the goal before time runs out. Higher levels bring longer words and phrases.',
+   sort:'Tap the numbers from smallest to largest. A wrong tap ends the level. The grid grows with each level.',
+   color:'Read the color NAME shown, then tap the matching color pad as fast as you can. Higher levels ask for more answers in less time.',
+   chain:'Pick the word that starts with the last letter of the word shown. Each correct link scores; a wrong link ends the level.',
+   image:'Watch the image cards for a moment, then flip two at a time to find every matching pair. Fewer moves are better.',
+   recall:'Watch the tiles light up in order, then tap them in the same order. The pattern grows as you level up.'
+  };
  const G9 = (lit, extra) => '<div class="dm-g">' + Array.from({length: 9}, (_, i) => '<i' + (lit[i] !== undefined ? ' class="a" style="animation-delay:' + lit[i] + 's"' : '') + '></i>').join('') + '</div>' + (extra || '');
  const DEMO = {
   grammar: () => '<div class="dm"><b class="dm-big">She <span class="dm-blink">goes</span> home.</b></div><div class="dm"><b class="dm-cap">go &nbsp;·&nbsp; goes</b></div>',
@@ -376,8 +418,14 @@ const BT = {}; window.BT = BT;   // const globals are not on window by themselve
   reflex: () => '<div class="dm"><div class="dm-fall"><u></u><s></s></div><b class="dm-cap">&nbsp;dodge the bubbles</b></div>',
   odd: () => '<div class="dm"><div class="dm-g">' + Array.from({length: 9}, (_, i) => '<i style="background:' + (i === 5 ? '#5aa9ff' : '#3a86e0') + '"' + (i === 5 ? ' class="dm-pulse"' : '') + '></i>').join('') + '</div><b class="dm-cap">&nbsp;tap the odd one</b></div>',
   nback: () => '<div class="dm"><div class="dm-g">' + Array.from({length: 9}, (_, i) => '<i' + (i === 0 ? ' class="dm-twice"' : i === 4 ? ' class="dm-once"' : '') + '></i>').join('') + '</div><b class="dm-same">SAME!</b></div>',
-  seq: () => '<div class="dm">' + G9({0: 0, 4: .9, 8: 1.8}, '<b class="dm-cap">&nbsp;1 → 2 → 3, then repeat</b>') + '</div>'
- };
+  seq: () => '<div class="dm">' + G9({0: 0, 4: .9, 8: 1.8}, '<b class="dm-cap">&nbsp;1 ? 2 ? 3, then repeat</b>') + '</div>',
+   typing: () => '<div class="dm"><b class="dm-big" style="letter-spacing:2px">sp<span class="dm-blink">e</span>ed</b><b class="dm-cap">&nbsp;type it before time runs out</b></div>',
+   sort: () => '<div class="dm"><b class="dm-big">3 &nbsp; 1 &nbsp; 2</b><b class="dm-cap">&nbsp;tap 1, then 2, then 3</b></div>',
+   color: () => '<div class="dm"><b class="dm-big" style="color:#33a0ff">BLUE</b><b class="dm-cap">&nbsp;tap the BLUE pad</b></div>',
+   chain: () => '<div class="dm"><b class="dm-big">cat → <span style="color:var(--accent)">tiger</span></b><b class="dm-cap">&nbsp;last letter → first letter</b></div>',
+   image: () => '<div class="dm"><div class="dm-g"><i class="a"></i><i></i><i class="a"></i><i></i></div><b class="dm-cap">&nbsp;find the matching images</b></div>',
+   recall: () => '<div class="dm">' + G9({0: 0, 4: .9, 8: 1.8}, '<b class="dm-cap">&nbsp;watch, then repeat</b>') + '</div>'
+  };
  function showHelp(k) {
   if (!document.getElementById('bt-demo-css')) {
    const st = document.createElement('style'); st.id = 'bt-demo-css';
@@ -385,10 +433,24 @@ const BT = {}; window.BT = BT;   // const globals are not on window by themselve
    document.head.appendChild(st);
   }
   const o = document.createElement('div');
-  o.className = 'bt-help'; o.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:99998;display:flex;align-items:center;justify-content:center;padding:20px';
+  o.className = 'bt-help'; o.tabIndex = -1; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', BT_GAMES[k] + ' — how to play');
+  o.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:99998;display:flex;align-items:center;justify-content:center;padding:20px';
   o.innerHTML = '<div class="bt-help-box" style="max-width:340px;max-height:92vh;overflow:auto;background:#111;color:#fff;border:2px solid var(--accent);border-radius:16px;padding:22px;text-align:center;line-height:1.5"><h2 style="margin-top:0">' + BT_GAMES[k] + ': how to play</h2>' + (DEMO[k] ? DEMO[k]() : '') + '<p>' + HOW[k] + '</p><p style="font-size:.75rem;opacity:.6;margin:0 0 12px">Space or P pauses the game.</p><button style="padding:10px 28px;border-radius:20px;border:2px solid var(--accent);background:none;color:#fff;cursor:pointer;font-size:1rem">Got it</button></div>';
-  o.querySelector('button').onclick = () => { if (document.documentElement.classList.contains('bt-anim')) { o.classList.add('bt-out'); setTimeout(() => o.remove(), 200); } else o.remove(); BT.raw('bt_seen_' + k, '1'); };
-  document.body.appendChild(o);
+  const wasPaused = !!BT.paused;
+  if (typeof game !== 'undefined' && game.isPlaying) pause(true);   // reading the rules must never cost you the round
+  let closed = false;
+  const close = () => {
+   if (closed) return; closed = true;
+   document.removeEventListener('keydown', onKey);
+   BT.raw('bt_seen_' + k, '1');
+   if (!wasPaused && typeof game !== 'undefined' && game.isPlaying) pause(false);
+   if (document.documentElement.classList.contains('bt-anim')) { o.classList.add('bt-out'); setTimeout(() => o.remove(), 200); } else o.remove();
+  };
+  const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); close(); } };
+  o.querySelector('button').onclick = close;
+  o.addEventListener('pointerdown', e => { if (e.target === o) close(); });
+  document.addEventListener('keydown', onKey);
+  document.body.appendChild(o); o.focus();
  }
  function pause(on) {
   BT.paused = on; BT.sync();
@@ -437,7 +499,7 @@ const BT = {}; window.BT = BT;   // const globals are not on window by themselve
   }, 1800);
  };
  BT.saveString = () => {   // everything worth saving. Login tokens and cloud-save keys are never included.
-  const o = {}; for (let i = 0; i < LS.length; i++) { const k = LS.key(i); if (k.startsWith('bt_') && !/^bt_(cloud|lb_session)/.test(k)) o[k] = LS.getItem(k); }
+  const o = {}; for (let i = 0; i < LS.length; i++) { const k = LS.key(i); if (k.startsWith('bt_') && !/^bt_(cloud|lb_session|epoch)/.test(k)) o[k] = LS.getItem(k); }
   return btoa(unescape(encodeURIComponent(JSON.stringify(o))));
  };
  BT.exportSave = () => {
@@ -448,7 +510,7 @@ const BT = {}; window.BT = BT;   // const globals are not on window by themselve
   try { const o = JSON.parse(decodeURIComponent(escape(atob(String(s).trim())))); const body = JSON.stringify(Object.fromEntries(Object.keys(o).filter(PROT).sort().map(k => [k, o[k]])));
    if (!o.bt_sig || hash(SALT + body) !== o.bt_sig) return false;
    Object.keys(LS).filter(PROT).forEach(k => LS.removeItem(k)); noSign = true;
-   Object.keys(o).forEach(k => k.startsWith('bt_') && !/^bt_(cloud|lb_session)/.test(k) && rawSet.call(LS, k, o[k])); noSign = false; sign(); if (!noReload) location.reload(); return true; }
+   Object.keys(o).forEach(k => k.startsWith('bt_') && !/^bt_(cloud|lb_session|epoch)/.test(k) && rawSet.call(LS, k, o[k])); noSign = false; sign(); if (!noReload) location.reload(); return true; }
   catch (e) { return false; }
  };
  BT.importSave = () => {
@@ -473,8 +535,8 @@ const BT = {}; window.BT = BT;   // const globals are not on window by themselve
 
   // Home / About: stats and rank table
   const s = document.getElementById('bt-stats');
-  if (s) s.innerHTML = '🔥 ' + BT.streak() + '-day streak · 🏁 ' + num('bt_wins') + ' wins · ⏱ ' + Math.round(num('bt_time_s') / 60) + ' min trained<br>' +
-   Object.entries(BT_GAMES).map(([k, n]) => n + ' L' + (num('bt_unlocked_' + k) || 1)).join(' · ');
+  if (s) s.innerHTML = '🔥 ' + BT.streak() + '-day streak · 🏁 ' + num('bt_wins') + ' wins · ⏱ ' + Math.round(num('bt_time_s') / 60) + ' min trained<details><summary>Game levels</summary>' +
+   Object.entries(BT_GAMES).map(([k, n]) => n + ' L' + (num('bt_unlocked_' + k) || 1)).join(' · ') + '</details>';
   const rl = document.getElementById('rank-list');
   if (rl) rl.innerHTML = BT_RANKS.map((r, i) => { const n = BT_RANKS[i + 1];
    return '<li><span class="rank-name">' + r.icon + ' ' + r.name.toUpperCase() + '</span> <span class="rank-val">' + r.min.toLocaleString() + (n ? ' - ' + (n.min - 1).toLocaleString() : '+') + ' BP (🧠)</span></li>'; }).join('');
@@ -483,6 +545,7 @@ const BT = {}; window.BT = BT;   // const globals are not on window by themselve
   const gc = document.getElementById('game-container');
   if (gc) {
    let said = false;
+   const b0 = document.getElementById('btn-container');
    new MutationObserver(() => {
     const b = document.getElementById('btn-container'); if (!b) return;
     const show = getComputedStyle(b).display !== 'none', h = b.querySelector('h1');
@@ -493,22 +556,50 @@ const BT = {}; window.BT = BT;   // const globals are not on window by themselve
     said = true; h.dataset.bt = '1';
     if (lose) { beep([[220,.2],[165,.35]]); buzz([120,60,120]); }
     resultMessage(h, t);
-   }).observe(gc, {childList: true, subtree: true, attributes: true});
+   }).observe(b0 || gc, {childList: true, subtree: true, attributes: true, attributeFilter: ['style']});   // only the end panel, not the animated play area
   }
   const key = PAGES[location.pathname.split('/').pop()], d = document.getElementById('lvl-display');
   if (key && d) {
+   // ---------- Friend Challenge: the room picks the game and the level ----------
+   try {
+    const c = JSON.parse(LS.getItem('bt_chl'));
+    if (c && c.room && c.game === key && c.level >= 1 && (!c.until || Date.now() < c.until + 120000)) BT.chl = c;
+   } catch (e) { BT.chl = null; }
+   if (BT.chl && typeof selectedLvl !== 'undefined') {
+    selectedLvl = Math.max(1, Math.min(10000, parseInt(BT.chl.level) || 1));
+    const ban = document.createElement('div');
+    ban.className = 'bt-chl-ban';
+    ban.setAttribute('role', 'status');
+    ban.innerHTML = '⚔️ <b>Friend Challenge</b> · ' + BT_GAMES[key] + ' · level ' + selectedLvl +
+     '<small>Single level · fastest clean clear wins · coins are paid when the match ends</small>';
+    document.body.insertBefore(ban, document.body.firstChild);
+    document.documentElement.classList.add('bt-chl-on');
+   }
    const mk = (txt, dl) => {
     const b = document.createElement('button'); b.textContent = txt;
     b.setAttribute('aria-label', dl > 0 ? 'Next level' : 'Previous level');
     b.style.cssText = 'background:none;border:1px solid var(--border);color:var(--text);border-radius:8px;cursor:pointer;margin:0 6px;padding:0 8px;min-width:34px;min-height:34px;font-size:1rem';
+    if (BT.chl) { b.disabled = true; b.style.opacity = '.3'; b.style.cursor = 'default'; }
     b.onclick = () => {
-     if (typeof game === 'undefined' || game.isPlaying) return;
+     if (BT.chl || typeof game === 'undefined' || game.isPlaying) return;   // the level is fixed by the challenge
      selectedLvl = Math.min(num('bt_unlocked_' + key) || 1, Math.max(1, selectedLvl + dl));
      game.updateUI && game.updateUI();
     };
     return b;
    };
    d.before(mk('◀', -1)); d.after(mk('▶', 1));
+   if (BT.chl) {   // a match is timed: start as soon as the page is ready, unless the rules or welcome are open
+    const sb = document.getElementById('start-btn') || document.getElementById('main-start-btn');
+    if (sb) {
+     let attempts = 0;
+     const iv = setInterval(() => {   // pause-aware: does not tick while a modal pauses the page
+      if (!BT.chl || typeof game === 'undefined' || game.isPlaying) { clearInterval(iv); return; }
+      if (document.querySelector('.bt-help, .bt-modal')) return;   // wait for the dialog, without using up attempts
+      if (++attempts > 4) { clearInterval(iv); return; }
+      sb.click();
+     }, 600);
+    }
+   }
   }
 
   // Focus game: tap-to-answer color buttons (better on phones)
@@ -571,7 +662,7 @@ const BT = {}; window.BT = BT;   // const globals are not on window by themselve
    const pbEl = document.createElement('small'); pbEl.style.cssText = 'display:block;font-size:.65rem;color:var(--subtext);text-align:center';
    d.parentElement.append(hb('?', 'How to play', () => showHelp(key)), hb('⏸', 'Pause', () => { if (typeof game !== 'undefined' && game.isPlaying) pause(true); }), pbEl);
    const showPB = () => { let p; try { p = JSON.parse(LS.getItem('bt_pb')) || {}; } catch (e) { p = {}; } const v = (p[key] || {})[selectedLvl]; pbEl.textContent = v ? '⚡ Best: ' + v + 's' : ''; };
-   showPB(); si(showPB, 500);
+   showPB(); setInterval(showPB, 1000);   // the wrapped interval pauses with the game and while hidden
    if (typeof game !== 'undefined') { const s0 = game.start.bind(game); game.start = () => {
      BT.t0 = Date.now(); BT.active = 0; clearInterval(BT._ai);
      BT._ai = setInterval(() => { BT.active += 0.25; }, 250);              // counts only time the game is really running (not paused, not hidden)
@@ -581,10 +672,20 @@ const BT = {}; window.BT = BT;   // const globals are not on window by themselve
     };
     const e0 = game.end.bind(game);
     game.end = (res, ...a) => {
-     const sec = BT.t0 ? (Date.now() - BT.t0) / 1000 : 0, need = KEY === 'reflex' ? BT.time('reflex', 20) - 3 : (BT.MIN_S[KEY] || 3);
-     const why = res !== 'win' ? 'not a win' : sec < need ? 'cleared in ' + sec.toFixed(1) + 's, minimum ' + need + 's' : (BT.active || 0) > (BT.maxActive || Infinity) ? 'played too long' : typeof selectedLvl === 'undefined' ? 'no level' : '';
-     BT.ctx = {win: !why, why, key: KEY, lvl: typeof selectedLvl !== 'undefined' ? selectedLvl : 1, sec};
-     try { return e0(res, ...a); } finally { BT.ctx = null; clearInterval(BT._ai); }
+     const lvl0 = typeof selectedLvl !== 'undefined' ? selectedLvl : 1;
+     const sec = BT.t0 ? (Date.now() - BT.t0) / 1000 : 0;
+     // Early levels are naturally short, so the floor grows with the level instead of rejecting an honest fast clear.
+     const need = KEY === 'reflex' ? BT.time('reflex', 20) - 3 : Math.min(BT.MIN_S[KEY] || 3, 1.1 + lvl0 * 0.15);
+     const why = res !== 'win' ? 'not a win' : sec < need ? 'cleared in ' + sec.toFixed(1) + 's, minimum ' + need.toFixed(1) + 's' : (BT.active || 0) > (BT.maxActive || Infinity) ? 'played too long' : typeof selectedLvl === 'undefined' ? 'no level' : '';
+     BT.ctx = {win: !why, why, key: KEY, lvl: lvl0, sec};
+     if (!why && BT.chl && BT.chl.game === KEY) {   // a clean challenge clear: let social.js send the time
+      try {
+       const prev = JSON.parse(LS.getItem('bt_chl_res'));
+       if (!prev || prev.room !== BT.chl.room || sec < prev.secs) LS.setItem('bt_chl_res', JSON.stringify({room: BT.chl.room, secs: Math.round(sec * 10) / 10, at: Date.now()}));
+      } catch (e) { /* ignore */ }
+      setTimeout(() => document.dispatchEvent(new CustomEvent('bt:challenge')), 80);
+     }
+     try { return e0(res, ...a); } finally { BT.ctx = null; busy = false; clearInterval(BT._ai); }
     };
    }
    if (!LS.getItem('bt_seen_' + key)) showHelp(key);
@@ -604,4 +705,17 @@ const BT = {}; window.BT = BT;   // const globals are not on window by themselve
   }
   if ('serviceWorker' in navigator && location.protocol.startsWith('http') && !/NyxApseApp/.test(navigator.userAgent)) navigator.serviceWorker.register('sw.js').catch(() => {});
  });
+})();
+
+// Remove the how-to-play line from the board as soon as a round begins.
+(function () {
+  const setup = () => {
+    const box = document.querySelector('#game-container[data-hint]'); if (!box) return;
+    const btn = document.querySelector('.game-btn');
+    const mo = new MutationObserver(() => done());
+    const done = () => { box.removeAttribute('data-hint'); mo.disconnect(); };
+    mo.observe(box, {childList: true});
+    if (btn) { mo.observe(btn, {attributes: true, attributeFilter: ['style']}); btn.addEventListener('click', done); }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup); else setup();
 })();

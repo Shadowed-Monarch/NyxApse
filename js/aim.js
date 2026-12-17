@@ -46,20 +46,20 @@ let selectedLvl = parseInt(localStorage.getItem('bt_unlocked_aim')) || 1;
                 speedSeconds = Math.max(1.8, 0.88 * speedSeconds * (container.clientHeight - size) / (container.clientHeight + 100)); // never faster than 1.8s
                 b.style.animation = `drift ${speedSeconds}s linear forwards`;
 
-             const pop = (e) => {
-    e.preventDefault(); e.stopPropagation();
-    if(!this.isPlaying) return;
-    b.remove(); this.solved++;
+                const pop = (e) => {
+                    e.preventDefault(); e.stopPropagation();
+                    if(!this.isPlaying) return;
+                    b.remove(); this.solved++;
 
-    // REDUCED: Only 1s per hit now. No more "infinite time".
-    this.time += 1; 
+                    // REDUCED: Only 1s per hit now. No more "infinite time".
+                    this.time += 1; 
 
-    document.getElementById('count').innerText = this.solved;
-    document.getElementById('time').innerText = Math.floor(this.time);
+                    document.getElementById('count').innerText = this.solved;
+                    document.getElementById('time').innerText = Math.floor(this.time);
 
-    if(this.solved >= this.goal) this.end("win"); else this.spawn(slot);
-};
-                b.onmousedown = pop; b.ontouchstart = pop;
+                    if(this.solved >= this.goal) this.end("win"); else this.spawn(slot);
+                };
+                b.onpointerdown = pop;
 
                 container.appendChild(b);
                 b.addEventListener('animationend', () => { 
@@ -70,19 +70,26 @@ let selectedLvl = parseInt(localStorage.getItem('bt_unlocked_aim')) || 1;
                 });
             }
             end(res) {
+                if(!this.isPlaying) return;
                 this.isPlaying = false; clearInterval(this.timer);
+                document.getElementById('game-container').querySelectorAll('.bubble').forEach(b => b.remove());
                 const bc = document.getElementById('btn-container');
                 bc.style.display = 'flex';
-                bc.innerHTML = res === "win" ? `<h1>LEVEL CLEAR!</h1>` : `<h1>TIME OVER! 💀</h1>`;
+                bc.innerHTML = res === "win" ? `<h1>LEVEL CLEAR!</h1>` : `<h1>TIME OVER</h1>`;
                 if(res === "win") {
                     let coins = parseInt(localStorage.getItem('bt_coins') || 0) + (selectedLvl * 5);
                     localStorage.setItem('bt_coins', coins);
                     if(selectedLvl === (parseInt(localStorage.getItem('bt_unlocked_aim')) || 1)) {
                         localStorage.setItem('bt_unlocked_aim', selectedLvl + 1);
                     }
-                    const n = document.createElement('button'); n.className="game-btn"; n.innerText="NEXT"; n.onclick=()=>location.reload(); bc.appendChild(n);
+                    const n = document.createElement('button'); n.className="game-btn"; n.innerText="NEXT";
+                    n.onclick = () => { selectedLvl++; this.updateUI(); this.start(); };   // in-page: keeps the level you picked
+                    bc.appendChild(n);
                 } else {
-                    const r = document.createElement('button'); r.className="game-btn"; r.innerText="RETRY"; r.onclick=()=>location.reload(); bc.appendChild(r);
+                    if (window.BT && BT.noteFail) BT.noteFail('aim');
+                    const r = document.createElement('button'); r.className="game-btn"; r.innerText="RETRY";
+                    r.onclick = () => this.start();
+                    bc.appendChild(r);
                 }
                 this.updateUI();
             }

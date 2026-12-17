@@ -5,8 +5,9 @@ let selectedLvl = parseInt(localStorage.getItem('bt_unlocked_nback')) || 1;
 // How hard is a level? N grows slowly, the pace gets faster, rounds grow with N.
 function nbackParams(L) {
     const bump = (window.BT && BT.adapt) ? BT.adapt('nback') : 0;
-    const n = (L + Math.max(0, bump)) < 8 ? 1 : L < 16 ? 2 : L < 30 ? 3 : L < 60 ? 4 : 5;
-    const ms = Math.round(Math.max(1000, 2400 - (L + bump) * 15) / 100) * 100;
+    const L2 = Math.max(1, L + bump);
+    const n = L2 < 8 ? 1 : L2 < 16 ? 2 : L2 < 30 ? 3 : L2 < 60 ? 4 : 5;
+    const ms = Math.round(Math.max(1000, 2400 - L2 * 15) / 100) * 100;
     return {n, ms, total: 16 + 2 * n};
 }
 // Pure function so it can be tested: a sequence of cells 0..8 with enough real "same" rounds

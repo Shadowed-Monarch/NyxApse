@@ -261,3 +261,110 @@ a.bt-btn { display: inline-block; text-decoration: none; }
 .ach { text-align: center; font-size: .72rem; line-height: 1.25; opacity: .3; padding: 8px 4px; border: 1px solid var(--border); border-radius: 12px; }
 .ach.got { opacity: 1; border-color: var(--accent); }
 .ach-i { font-size: 1.8rem; margin-bottom: 4px; }
+
+/* ---------- Friends & challenges ---------- */
+.soc-tabs { margin-bottom: 6px; }
+.soc-code { display: flex; align-items: center; justify-content: space-between; gap: 10px; border: 2px dashed var(--accent); border-radius: 14px; padding: 10px 12px; margin: 10px 0; }
+.soc-code b { display: block; font-size: 1.5rem; letter-spacing: .12em; font-variant-numeric: tabular-nums; }
+.soc-code small { color: var(--subtext); font-size: .78rem; }
+.soc-add { display: flex; gap: 8px; align-items: stretch; }
+.soc-add .bt-in { margin: 0; flex: 1 1 auto; min-width: 0; }
+.soc-add .bt-btn { margin: 0; white-space: nowrap; }
+.soc-row, .soc-p, .soc-roomrow { display: flex; align-items: center; gap: 8px; padding: 8px 4px; border-bottom: 1px solid var(--border); }
+.soc-row .soc-id, .soc-p .soc-id, .soc-roomrow .soc-id { flex: 1 1 auto; min-width: 0; }
+.soc-id b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.soc-id small { display: block; color: var(--subtext); font-size: .75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.soc-av { position: relative; display: inline-flex; flex: 0 0 auto; }
+.soc-dot { width: 9px; height: 9px; border-radius: 50%; background: #666; display: inline-block; margin-right: 6px; flex: 0 0 auto; }
+.soc-dot.on { background: #31d17c; box-shadow: 0 0 6px #31d17c; }
+.soc-act { display: flex; gap: 6px; flex: 0 0 auto; }
+.soc-mini { background: none; border: 1px solid var(--border); color: var(--text); border-radius: 999px; padding: 6px 10px; font-size: .8rem; cursor: pointer; font-family: inherit; }
+.soc-mini.ok { border-color: var(--accent); color: var(--accent); }
+.soc-mini:disabled { opacity: .4; cursor: default; }
+.soc-mini:hover:not(:disabled), .soc-pre:hover, .soc-emo:hover { border-color: var(--accent); }
+.soc-wait { color: var(--subtext); font-size: .8rem; }
+.soc-ready { color: #31d17c; font-size: .8rem; }
+.soc-tag { font-size: .65rem; border: 1px solid var(--border); border-radius: 999px; padding: 1px 6px; color: var(--subtext); flex: 0 0 auto; }
+.soc-time { color: var(--accent); }
+.soc-end { margin-left: auto; flex: 0 0 auto; }
+.soc-p.me { background: rgba(255, 255, 255, .06); border-radius: 10px; }
+.soc-p.won { border-left: 3px solid var(--accent); }
+.soc-place { width: 2.2em; text-align: center; flex: 0 0 auto; }
+.soc-form { display: block; }
+.soc-lbl { display: block; margin: 8px 0 2px; font-size: .85rem; color: var(--subtext); }
+.soc-lbl small { opacity: .8; }
+.soc-lbl .bt-in { margin-top: 4px; }
+.soc-roomhead { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 6px 0; }
+.soc-roomhead small { display: block; color: var(--subtext); font-size: .8rem; }
+.soc-clock { font-variant-numeric: tabular-nums; color: var(--accent); }
+.soc-chat { max-height: 180px; overflow-y: auto; border: 1px solid var(--border); border-radius: 12px; padding: 8px; margin: 6px 0; background: rgba(0, 0, 0, .25); overscroll-behavior: contain; }
+.soc-bub { font-size: .85rem; margin: 3px 0; }
+.soc-bub b { color: var(--accent); }
+.soc-bub.emo { font-size: 1.4rem; }
+.soc-sys { font-size: .75rem; color: var(--subtext); font-style: italic; margin: 2px 0; }
+.soc-presets, .soc-emojis { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.soc-pre { background: none; border: 1px solid var(--border); color: var(--text); border-radius: 999px; padding: 5px 10px; font-size: .8rem; cursor: pointer; font-family: inherit; }
+.soc-emo { background: none; border: 1px solid var(--border); border-radius: 999px; padding: 4px 8px; font-size: 1.1rem; cursor: pointer; }
+.soc-msg.bad { color: #ff6b6b; }
+.bt-invite, .bt-live { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 99985; display: flex; align-items: center; gap: 8px; width: min(520px, 94vw); box-sizing: border-box; background: var(--panel, #111); border: 2px solid var(--accent); border-radius: 16px; padding: 10px 12px; box-shadow: 0 8px 30px #000a; }
+.bt-invite .soc-id, .bt-live .soc-id { flex: 1 1 auto; min-width: 0; }
+.bt-invite .bt-btn, .bt-live .bt-btn { margin: 0; padding: 8px 12px; flex: 0 0 auto; }
+.bt-invite .bt-x, .bt-live .bt-x { width: 32px; height: 32px; flex: 0 0 auto; }
+.soc-badge { position: absolute; top: -5px; right: -5px; min-width: 16px; height: 16px; border-radius: 999px; background: var(--accent); color: #000; font-size: .6rem; font-weight: 700; line-height: 16px; text-align: center; padding: 0 3px; box-sizing: border-box; }
+.bt-chl-ban { background: var(--accent); color: #000; text-align: center; padding: 8px 12px; font-size: .9rem; font-weight: 700; }
+.bt-chl-ban small { display: block; font-weight: 400; font-size: .72rem; opacity: .85; }
+@media (max-width: 480px) {
+  .soc-code b { font-size: 1.25rem; }
+  .bt-invite .bt-btn, .bt-live .bt-btn { padding: 7px 10px; font-size: .8rem; }
+}
+/* home on phones: title row, then one tidy row of controls */
+@media (max-width: 520px) {
+  html body:has(> .hero) > header .logo-area { order: -1; flex: 1 0 100%; }
+  html body:has(> .hero) > header .brain-display { padding: 6px 10px; }
+  html body .quick-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding-inline: 16px; box-sizing: border-box; width: 100%; max-width: 420px; margin-inline: auto; }
+  html body .quick-row .quick-btn { width: 100%; margin: 0; justify-content: center; }
+}
+#bt-stats summary { cursor: pointer; padding: 6px; text-decoration: underline; }
+@media (max-width: 520px) {
+  html body:has(> .hero) > header { column-gap: 4px; }
+  html body:has(> .hero) > header .logo-area { flex: 1 0 calc(100% - 56px); }
+  html body:has(> .hero) > header #friends-btn { order: -1; }
+  html body:has(> .hero) > header #pf-name { max-width: 84px; }
+}
+/* the friends button is added after the controls, so :last-child above no longer matches them */
+@media (max-width: 520px) { html body:has(> .hero) > header > div:not(.logo-area) { display: contents !important; } }
+
+/* ---------- desktop: tidy game header ---------- */
+@media (min-width: 900px) {
+  html body:has(#game-container) > header { justify-content: flex-start; gap: 16px; }
+  html body:has(#game-container) > header #friends-btn { margin-left: auto; }
+}
+@media (min-width: 900px) {
+  html body:has(#game-container) > header > * { margin: 0 !important; }
+  html body:has(#game-container) > header > #friends-btn { margin-left: auto !important; }
+}
+
+/* home header on wider screens: logo left, all controls grouped right, equal height */
+@media (min-width: 521px) {
+  html body:has(> .hero) > header { justify-content: flex-start; align-items: center; gap: 10px; width: 100%; max-width: 1000px; box-sizing: border-box; padding: 16px 0; }
+  html body:has(> .hero) > header > div:not(.logo-area) { display: contents !important; }
+  html body:has(> .hero) > header > * { margin: 0; }
+  html body:has(> .hero) > header .logo-area { margin-right: auto; }
+  html body:has(> .hero) > header :is(.brain-display, #profile-chip, #friends-btn, #gear) { height: 42px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+  html body:has(> .hero) > header #profile-chip { order: 1; }
+  html body:has(> .hero) > header #friends-btn { order: 2; width: 42px; }
+  html body:has(> .hero) > header #gear { order: 3; width: 42px; }
+}
+@media (min-width: 521px) and (max-width: 1340px) { html body:has(> .hero) > header { padding-inline: 16px; } }
+@media (min-width: 521px) {
+  html body:has(> .hero) > header > #friends-btn, html body:has(> .hero) > header #gear { margin: 0 !important; }
+  html body:has(> .hero) > header > .logo-area { margin-right: auto !important; }
+}
+
+/* sidebar: no visible scroll bar, still scrolls with wheel, touch and keyboard */
+html body #dock { scrollbar-width: none !important; }
+html body #dock::-webkit-scrollbar { display: none !important; }
+
+/* how to play, shown on the empty board until the first round starts */
+#game-container[data-hint] { position: relative; }
+#game-container[data-hint]::after { content: attr(data-hint); position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 24px; box-sizing: border-box; text-align: center; font-size: 1rem; line-height: 1.5; color: var(--subtext); pointer-events: none; }
