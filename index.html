@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="apple-touch-icon" href="icon-192.png">
+    <title>NyxAim | Brain Training Game</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="description" content="NyxAim is a free brain-training suite: 19 quick games for memory, focus, maths, reaction and more, with ranks, skins, daily streaks and friendly challenges.">
+    <meta name="theme-color" content="#050505" media="(prefers-color-scheme: dark)">
+    <meta name="theme-color" content="#f5f5f5" media="(prefers-color-scheme: light)">
+    <meta property="og:title" content="NyxAim - Master your mind speed">
+    <meta property="og:description" content="19 brain games, ranks, skins and daily streaks. Free to play.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="logo.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="NyxAim">
+    <link rel="stylesheet" href="css/index.css?v=1.0.0">
+    <link rel="stylesheet" href="css/ui.css?v=1.0.0">
+    <link rel="stylesheet" href="css/shell.css?v=1.0.0">
+</head>
+<body>
+
+    <div class="noise-overlay"></div>
+
+    <header>
+        <div class="logo-area">
+            <button id="menu-btn" class="header-btn" onclick="NX.menu()" aria-label="Menu" aria-controls="dock" aria-expanded="false">☰</button>
+            <img src="logo.png" alt="" class="site-logo">
+            <span>Nyx<span style="color:var(--accent)">Aim</span></span>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center;">
+            <button id="profile-chip" class="header-btn" onclick="NX.openProfile()" aria-label="Profile"><span id="pf-avatar">🙂</span>&nbsp;<span id="pf-name">Player</span></button>
+            <button id="gear" class="header-btn" onclick="NX.openSettings()" aria-label="Settings">⚙️</button>
+            <div class="brain-display" title="Brain Power: your score and rank">
+                <span>🧠</span> <span id="brains">0</span>
+            </div>
+            <div class="brain-display" style="border-color:#ffcc00;color:#ffcc00;background:rgba(255,204,0,.1)" title="Coins: spend them in the Skin Shop">
+                <span>🪙</span> <span id="wallet">0</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="hero">
+        <h1>NyxAim</h1>
+        <p>Master your mind speed.</p>
+        <div class="dev-credit">DEVELOPED BY SHADOWED</div>
+        <div id="bt-stats" class="dev-credit" style="line-height:1.8"></div>
+    </div>
+
+    <div class="rank-container">
+        <div style="display:flex; justify-content:center; align-items:center; gap:10px; margin-bottom:10px;">
+            <span id="rank-icon" style="font-size:1.5rem;">🎓</span>
+            <span id="rank-name" style="font-weight:bold; font-size:1.2rem; color:var(--accent)">STUDENT</span>
+        </div>
+        <div class="progress-bar"><div id="rank-progress"></div></div>
+        <div id="next-rank-info" style="color:var(--subtext); font-size:0.8rem; margin-top:10px;"></div>
+    </div>
+
+    <div class="quick-row">
+        <button class="quick-btn" onclick="NX.openDaily()">🎯 Daily challenge <small id="daily-state"></small></button>
+        <button class="quick-btn" onclick="NX.openRanks()">🏆 Leaderboard</button>
+        <button class="quick-btn" onclick="NX.openAch()">🏅 Achievements <small id="ach-state"></small></button>
+        <button class="quick-btn" onclick="toggleShop()">🎨 Skin shop</button>
+        <button class="quick-btn" onclick="BT.surprise()">🎲 Surprise me</button>
+    </div>
+
+    <div class="section-label">COGNITIVE DOMAINS</div>
+    <div id="bt-domains" class="domain-panel"></div>
+
+    <div class="section-label">PRACTICE MODULES</div>
+
+    <div class="game-grid">
+        <a href="grammar.html" class="game-card">
+            <img src="grammar.png" alt="" loading="lazy" decoding="async">
+            <h3>GRAMMAR</h3>
+        </a>
+        <a href="math.html" class="game-card">
+            <img src="maths.png" alt="" loading="lazy" decoding="async">
+            <h3>MATH</h3>
+        </a>
+        <a href="dots.html" class="game-card">
+            <img src="Dots.png" alt="" loading="lazy" decoding="async">
+            <h3>DOTS</h3>
+        </a>
+        <a href="memory.html" class="game-card">
+            <img src="memory.png" alt="" loading="lazy" decoding="async">
+            <h3>MEMORY</h3>
+        </a>
+        <a href="stroop.html" class="game-card">
+            <img src="Focus.png" alt="" loading="lazy" decoding="async">
+            <h3>FOCUS</h3>
+        </a>
+        <a href="aim.html" class="game-card">
+            <img src="Aim.png" alt="" loading="lazy" decoding="async">
+            <h3>AIM</h3>
+        </a>
+        <a href="avoid.html" class="game-card">
+            <img src="Reflex.png" alt="" loading="lazy" decoding="async">
+            <h3>REFLEX</h3>
+        </a>
+        <a href="oddout.html" class="game-card">
+            <img src="oddout.png" alt="" loading="lazy" decoding="async">
+            <h3>ODD ONE</h3>
+        </a>
+        <a href="nback.html" class="game-card">
+            <img src="nback.png" alt="" loading="lazy" decoding="async">
+            <h3>N-BACK</h3>
+        </a>
+        <a href="sequence.html" class="game-card">
+            <img src="sequence.png" alt="" loading="lazy" decoding="async">
+            <h3>SEQUENCE</h3>
+        </a>
+        <a href="react.html" class="game-card">
+            <img src="react.png" alt="" loading="lazy" decoding="async">
+            <h3>REACTION</h3>
+        </a>
+        <a href="simon.html" class="game-card">
+            <img src="simon.png" alt="" loading="lazy" decoding="async">
+            <h3>SIMON</h3>
+        </a>
+        <a href="anagram.html" class="game-card">
+            <img src="anagram.png" alt="" loading="lazy" decoding="async">
+            <h3>ANAGRAM</h3>
+        </a>
+        <a href="typing.html" class="game-card">
+            <img src="typing.png" alt="" loading="lazy" decoding="async">
+            <h3>TYPING SPRINT</h3>
+        </a>
+        <a href="sort.html" class="game-card">
+            <img src="sort.png" alt="" loading="lazy" decoding="async">
+            <h3>NUMBER SORT</h3>
+        </a>
+        <a href="color.html" class="game-card">
+            <img src="color.png" alt="" loading="lazy" decoding="async">
+            <h3>COLOR RUSH</h3>
+        </a>
+        <a href="chain.html" class="game-card">
+            <img src="chain.png" alt="" loading="lazy" decoding="async">
+            <h3>WORD CHAIN</h3>
+        </a>
+        <a href="image.html" class="game-card">
+            <img src="image.png" alt="" loading="lazy" decoding="async">
+            <h3>IMAGE MATCH</h3>
+        </a>
+        <a href="recall.html" class="game-card">
+            <img src="recall.png" alt="" loading="lazy" decoding="async">
+            <h3>PATTERN RECALL</h3>
+        </a>
+    </div>
+
+    
+    <div class="section-label" style="margin-top:30px">STREAK CALENDAR</div>
+    <div id="bt-cal"></div>
+
+<div style="height:40px"></div>
+
+    <div id="shop-overlay">
+        <h2 style="color:var(--text); margin-bottom:8px;">CHOOSE SKIN</h2>
+        <div id="shop-wallet" style="margin-bottom:22px;font-weight:bold;color:#ffcc00"></div>
+        <div class="shop-grid" id="shop-grid"></div>
+        <div id="shop-info" class="shop-info"></div>
+        <div style="max-width:340px;text-align:center;color:var(--subtext);font-size:0.8rem;line-height:1.5;margin-bottom:16px">Back up or move your progress in ⚙️ Settings → Data.</div>
+        <button onclick="toggleShop()" style="padding:10px 20px; cursor:pointer; background:var(--text); color:var(--bg); border:none; border-radius:5px;">CLOSE</button>
+    </div>
+
+    <div id="dock-bg" onclick="NX.menu()"></div>
+    <nav id="dock" aria-label="Menu">
+        <div class="dock-brand">NyxAim</div>
+        <button onclick="NX.go('home')"><span>🏠</span>Home</button>
+        <button onclick="NX.go('games')"><span>🎮</span>Games</button>
+        <button onclick="NX.go('shop')"><span>🛒</span>Shop</button>
+        <button onclick="NX.go('daily')"><span>🎯</span>Daily challenge</button>
+        <button onclick="NX.go('ranks')"><span>🏆</span>Leaderboard</button>
+        <button onclick="NX.go('friends')"><span>👥</span>Friends</button>
+        <button onclick="NX.go('ach')"><span>🏅</span>Achievements</button>
+        <button onclick="NX.go('profile')"><span>👤</span>Profile</button>
+        <button onclick="NX.go('settings')"><span>⚙️</span>Settings</button>
+        <button onclick="NX.go('about')"><span>ℹ️</span>About</button>
+        <button onclick="NX.go('privacy')"><span>🔒</span>Privacy</button>
+        <button onclick="NX.go('terms')"><span>📜</span>Terms</button>
+    </nav>
+
+    <script src="js/theme.js?v=1.0.0"></script>
+    <script src="js/game.js?v=1.0.0"></script>
+    <script src="js/shell.js?v=1.0.0"></script>
+    <script src="js/config.js?v=1.0.0"></script>
+    <script src="js/avatars.js?v=1.0.0"></script>
+    <script src="js/namefilter.js?v=1.0.0"></script>
+    <script src="js/leaderboard.js?v=1.0.0"></script>
+    <script src="js/index.js?v=1.0.0"></script>
+</body>
+</html>

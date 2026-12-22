@@ -1,0 +1,67 @@
+/* recall.css - styles for the Pattern Recall game */
+@property --accent { syntax: '<color>'; initial-value: #f00; inherits: true; }
+:root[data-theme="dark"] { --bg: #050505; --text: #fff; --border: #333; --overlay: rgba(0,0,0,0.9); }
+:root[data-theme="light"] { --bg: #f5f5f5; --text: #000; --border: #ddd; --overlay: rgba(255,255,255,0.9); }
+body { font-family: sans-serif; background: var(--bg); color: var(--text); margin: 0; display: flex; flex-direction: column; align-items: center; height: 100vh; overflow: hidden; }
+header { width: 100%; padding: 10px 20px; display: flex; justify-content: space-between; border-bottom: 2px solid var(--accent); box-sizing: border-box; }
+.brain-wrap { display: flex; align-items: center; gap: 8px; color: #ff77ff; font-weight: bold; }
+#stats { display: flex; gap: 20px; margin-top: 10px; font-size: 1.2rem; }
+#game-container { position: relative; width: 95%; max-width: 800px; height: 75vh; margin-top: 20px; border: 1px solid var(--border); border-radius: 15px; overflow: hidden; background: #000; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 12px; box-sizing: border-box; }
+:root[data-theme="light"] #game-container { background: #fff; }
+#game-container button { font-family: inherit; }
+#game-container[data-hint] > :not(#btn-container) { opacity: 0; }
+.game-btn { padding: 15px 40px; font-size: 1.5rem; background: var(--bg); color: var(--text); border: 2px solid var(--accent); border-radius: 30px; cursor: pointer; margin-top: 30px; }
+#btn-container { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; background: var(--overlay); z-index: 100; text-align: center; padding: 20px; }
+.answer.good { border-color: #39d98a !important; box-shadow: 0 0 20px #39d98a55; }
+.answer.bad { border-color: #ff6b6b !important; box-shadow: 0 0 20px #ff6b6b55; }
+
+/* Pattern grid */
+#pattern-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 72px);
+  gap: 12px;
+  justify-content: center;
+  margin: 26px auto 14px;
+}
+.rtile {
+  width: 72px;
+  height: 72px;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 1.9rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  transition: transform .12s, background .15s, border-color .15s, box-shadow .15s;
+}
+@media (hover: hover) {
+  .rtile:hover {
+  transform: scale(1.05);
+  border-color: var(--accent);
+}
+}
+.rtile.on {
+  background: color-mix(in srgb, var(--accent) 35%, var(--panel));
+  border-color: var(--accent);
+  box-shadow: 0 0 20px color-mix(in srgb, var(--accent) 45%, transparent);
+  transform: scale(1.08);
+}
+.rtile.done {
+  opacity: .45;
+  cursor: default;
+  transform: scale(.94);
+}
+#recall-status {
+  text-align: center;
+  color: var(--subtext);
+  font-weight: 700;
+  min-height: 1.4em;
+}
+@media (max-width: 420px) {
+  #pattern-grid { grid-template-columns: repeat(3, 60px); gap: 9px; }
+  .rtile { width: 60px; height: 60px; font-size: 1.5rem; }
+}
